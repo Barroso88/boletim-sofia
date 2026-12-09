@@ -928,6 +928,86 @@ app.delete('/api/fraldas/:id', async (req, res) => {
   }
 });
 
+// Corrigir ou apagar a ÚLTIMA fralda (para o Home Assistant e para voz).
+// Só estas rotas POST: não há versão GET/all, para um pedido acidental não apagar nada.
+const normalizarTipoFralda = (tipo) => {
+  if (tipo === undefined || tipo === null || String(tipo).trim() === '') return null;
+  const t = String(tipo).toLowerCase().trim();
+  const xixi = t.includes('xixi');
+  const coco = t.includes('cocó') || t.includes('coco');
+  if ((xixi && coco) || t === 'ambos' || t === 'tudo') return 'Cocó + Xixi';
+  if (coco) return 'Cocó';
+  if (xixi) return 'Xixi';
+  return null;
+};
+
+const handleCorrigirUltimaFralda = async (req, res) => {
+  const { tipo, hora, data } = req.body || {};
+  try {
+    const lastResult = await pool.query('SELECT * FROM fraldas ORDER BY data DESC, hora DESC, id DESC LIMIT 1');
+    if (lastResult.rows.length === 0) {
+      return res.status(404).json({ error: 'Nenhuma fralda encontrada para corrigir.' });
+    }
+
+    const current = lastResult.rows[0];
+    let newTipo = current.tipo;
+    let newHora = current.hora;
+    let newData = current.data;
+
+    const parsedTipo = normalizarTipoFralda(tipo);
+    if (parsedTipo) newTipo = parsedTipo;
+
+    if (hora && String(hora).trim() !== '') {
+      const parsedHora = normalizeTime(hora);
+      if (parsedHora) newHora = parsedHora;
+    }
+
+    if (data && String(data).trim() !== '') {
+      newData = String(data).trim();
+    }
+
+    await pool.query(
+      'UPDATE fraldas SET tipo = $1, hora = $2, data = $3 WHERE id = $4',
+      [newTipo, newHora, newData, current.id]
+    );
+
+    res.json({
+      success: true,
+      id: current.id,
+      tipo: newTipo,
+      hora: newHora,
+      data: newData,
+      mensagem: `Última fralda atualizada para ${newTipo} às ${newHora}.`
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+const handleApagarUltimaFralda = async (req, res) => {
+  try {
+    const lastResult = await pool.query('SELECT * FROM fraldas ORDER BY data DESC, hora DESC, id DESC LIMIT 1');
+    if (lastResult.rows.length === 0) {
+      return res.status(404).json({ error: 'Nenhuma fralda encontrada para apagar.' });
+    }
+    const current = lastResult.rows[0];
+    await pool.query('DELETE FROM fraldas WHERE id = $1', [current.id]);
+    res.json({
+      success: true,
+      id: current.id,
+      tipo: current.tipo,
+      hora: current.hora,
+      data: current.data,
+      mensagem: `Última fralda (${current.tipo} às ${current.hora}) foi apagada.`
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+app.post('/api/fraldas/corrigir-ultima', handleCorrigirUltimaFralda);
+app.post('/api/fraldas/apagar-ultima', handleApagarUltimaFralda);
+
 // --- SONOS ---
 app.get('/api/sonos', async (req, res) => {
   try {
