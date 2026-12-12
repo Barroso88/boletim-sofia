@@ -1,9 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Plus, Pencil, Trash2, Utensils } from 'lucide-react';
+import { Plus, Pencil, Trash2, Utensils, Sunrise, Apple, Soup, Cookie, Moon } from 'lucide-react';
 import { api } from '../services/api';
-import { ordenarPlano, semHoraValida, proximaRefeicao, agoraEmLisboa } from '../services/alimentacao';
+import { ordenarPlano, semHoraValida, proximaRefeicao, agoraEmLisboa, periodoDoDia } from '../services/alimentacao';
 import '../pages/Leite.css';
 import '../pages/Alimentacao.css';
+
+const ICONES_PERIODO = { manha: Sunrise, meiaManha: Apple, almoco: Soup, lanche: Cookie, jantar: Utensils, noite: Moon, outro: Utensils };
 
 const VAZIA = { id: null, hora: '12:00', nome: '', oferecer: '', notas: '' };
 
@@ -129,11 +131,13 @@ const PlanoAlimentar = () => {
         ) : (
           lista.map((r) => {
             const eProxima = proxima && proxima.refeicao.id === r.id;
+            const periodo = periodoDoDia(r.hora);
+            const Icone = ICONES_PERIODO[periodo];
             return (
-              <div key={r.id} className={`feeding-card alim-refeicao${eProxima ? ' alim-proxima' : ''}`}>
+              <div key={r.id} className={`feeding-card alim-refeicao periodo-${periodo}${eProxima ? ' alim-proxima' : ''}`}>
                 <div className="feeding-left">
                   <div className="feeding-icon-box alim-icone">
-                    <Utensils size={20} />
+                    <Icone size={22} />
                   </div>
                   <div className="alim-texto">
                     <div className="feeding-time">
