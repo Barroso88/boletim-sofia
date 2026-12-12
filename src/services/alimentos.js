@@ -44,3 +44,20 @@ export const mudarEstado = (alimento, estado, hoje) => {
   if (!ESTADOS.includes(estado)) return alimento;
   return { ...alimento, estado, data_estado: estado === 'a_experimentar' ? null : hoje };
 };
+
+// Ícone de cada alimento: nome (sem acentos, minúsculas) → ficheiro em src/assets/alimentos/<chave>.svg.
+// Os nomes sem ficheiro (ainda) caem no ícone genérico.
+const ICONES = {
+  cenoura: 'carrot', batata: 'potato', 'batata-doce': 'sweet-potato',
+  chuchu: 'cucumber', curgete: 'cucumber', courgette: 'cucumber', pepino: 'cucumber',
+  beringela: 'eggplant', 'couve-flor': 'broccoli', brocolos: 'broccoli', abobora: 'pumpkin',
+  cebola: 'onion', alho: 'garlic', 'alho-frances': 'herb',
+  alface: 'leafy-green', 'couve-coracao': 'leafy-green', couve: 'leafy-green', espinafres: 'leafy-green',
+  'feijao-verde': 'pea-pod', ervilhas: 'pea-pod', tomate: 'tomato',
+  maca: 'red-apple', pera: 'pear', banana: 'banana', papaia: 'peach', manga: 'mango', abacate: 'avocado',
+  laranja: 'tangerine', tangerina: 'tangerine', kiwi: 'kiwi-fruit', morango: 'strawberry', melao: 'melon', uva: 'grapes',
+};
+
+const semAcentos = (texto) => String(texto || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+
+export const chaveIcone = (nome) => ICONES[semAcentos(nome)] || null;

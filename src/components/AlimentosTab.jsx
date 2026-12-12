@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { api } from '../services/api';
 import { agruparAlimentos, mudarEstado, ESTADOS, ROTULOS_ESTADO, GRUPOS_LEGUMES, GRUPOS_FRUTA } from '../services/alimentos';
 import { agoraEmLisboa } from '../services/alimentacao';
+import AlimentoIcone from './AlimentoIcone';
 import '../pages/Leite.css';
 import '../pages/Alimentacao.css';
 
@@ -129,46 +130,57 @@ const AlimentosTab = ({ tipo }) => {
           <section key={grupo || 'sem-grupo'} className="alimento-grupo">
             {grupo && <h3 className="alimento-grupo-titulo">{grupo}</h3>}
             <div className="alimentos-grelha">
-              {itens.map((a) => (
-                <div key={a.id} className={`alimento-card estado-${a.estado}`}>
-                  <div className="alimento-topo">
-                    <strong className="alimento-nome">{a.nome}</strong>
-                    {aConfirmar === a.id ? (
-                      <div className="btn-action-group">
-                        <button type="button" className="btn btn-outline" onClick={() => setAConfirmar(null)}>Manter</button>
-                        <button type="button" className="btn btn-primary" onClick={() => apagar(a.id)}>Apagar</button>
+              {itens.map((a) => {
+                const Selo = ICONES[a.estado];
+                return (
+                  <div key={a.id} className={`alimento-card estado-${a.estado}`}>
+                    <div className="alimento-linha">
+                      <div className="alimento-icone">
+                        <AlimentoIcone nome={a.nome} tipo={tipo} />
+                        <span className={`alimento-selo estado-${a.estado}`}><Selo size={11} strokeWidth={3} /></span>
                       </div>
-                    ) : (
+                      <div className="alimento-info">
+                        <strong className="alimento-nome">{a.nome}</strong>
+                        <span className={`alimento-estado-texto estado-${a.estado}`}>
+                          {a.data_estado && a.estado !== 'a_experimentar'
+                            ? `${ROTULOS_ESTADO[a.estado]} desde ${a.data_estado.split('-').reverse().join('/')}`
+                            : ROTULOS_ESTADO[a.estado]}
+                        </span>
+                      </div>
                       <div className="btn-action-group">
                         <button className="btn-action-edit" onClick={() => abrir(a)} title="Editar"><Pencil size={15} /></button>
                         <button className="btn-action-delete" onClick={() => setAConfirmar(a.id)} title="Apagar"><Trash2 size={15} /></button>
                       </div>
+                    </div>
+                    {aConfirmar === a.id && (
+                      <div className="alimento-confirmar">
+                        <span>Apagar {a.nome}?</span>
+                        <button type="button" className="btn btn-outline" onClick={() => setAConfirmar(null)}>Manter</button>
+                        <button type="button" className="btn btn-primary" onClick={() => apagar(a.id)}>Apagar</button>
+                      </div>
                     )}
+                    <div className="alimento-estados" role="group" aria-label={`Estado de ${a.nome}`}>
+                      {ESTADOS.map((estado) => {
+                        const Icone = ICONES[estado];
+                        return (
+                          <button
+                            key={estado}
+                            type="button"
+                            className={`estado-btn estado-${estado}${a.estado === estado ? ' ativo' : ''}`}
+                            aria-pressed={a.estado === estado}
+                            onClick={() => a.estado !== estado && escolherEstado(a, estado)}
+                            title={ROTULOS_ESTADO[estado]}
+                          >
+                            <Icone size={14} />
+                            <span>{ROTULOS_ESTADO[estado]}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {a.notas && <div className="alim-notas">{a.notas}</div>}
                   </div>
-                  <div className="alimento-estados" role="group" aria-label={`Estado de ${a.nome}`}>
-                    {ESTADOS.map((estado) => {
-                      const Icone = ICONES[estado];
-                      return (
-                        <button
-                          key={estado}
-                          type="button"
-                          className={`estado-btn estado-${estado}${a.estado === estado ? ' ativo' : ''}`}
-                          aria-pressed={a.estado === estado}
-                          onClick={() => a.estado !== estado && escolherEstado(a, estado)}
-                          title={ROTULOS_ESTADO[estado]}
-                        >
-                          <Icone size={14} />
-                          <span>{ROTULOS_ESTADO[estado]}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {a.data_estado && a.estado !== 'a_experimentar' && (
-                    <div className="alimento-data">{ROTULOS_ESTADO[a.estado]} desde {a.data_estado.split('-').reverse().join('/')}</div>
-                  )}
-                  {a.notas && <div className="alim-notas">{a.notas}</div>}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         ))

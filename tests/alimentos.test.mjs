@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { agruparAlimentos, mudarEstado, ESTADOS } from '../src/services/alimentos.js';
+import { agruparAlimentos, mudarEstado, ESTADOS, chaveIcone } from '../src/services/alimentos.js';
 
 const lista = [
   { id: 1, nome: 'Cenoura', grupo: 'Cor de laranja', estado: 'a_experimentar' },
@@ -64,4 +64,27 @@ test('os grupos da fruta vêm pela ordem de introdução, não alfabética', () 
     { id: 2, nome: 'Maçã', grupo: 'Primeiras escolhas habituais' },
   ]).map((g) => g.grupo);
   assert.deepEqual(grupos, ['Primeiras escolhas habituais', 'Outras frutas possíveis']);
+});
+
+test('chaveIcone ignora acentos, maiúsculas e espaços', () => {
+  assert.equal(chaveIcone('Alho-francês'), 'herb');
+  assert.equal(chaveIcone('  ABÓBORA '), 'pumpkin');
+  assert.equal(chaveIcone('Couve-coração'), 'leafy-green');
+});
+
+test('chaveIcone distingue batata de batata-doce', () => {
+  assert.equal(chaveIcone('Batata'), 'potato');
+  assert.equal(chaveIcone('Batata-doce'), 'sweet-potato');
+});
+
+test('chaveIcone devolve null para o que não conhece', () => {
+  assert.equal(chaveIcone('Xpto'), null);
+  assert.equal(chaveIcone(''), null);
+  assert.equal(chaveIcone(null), null);
+  assert.equal(chaveIcone(undefined), null);
+});
+
+test('chaveIcone conhece as frutas iniciais', () => {
+  assert.deepEqual(['Maçã', 'Pera', 'Banana', 'Papaia', 'Manga', 'Abacate'].map(chaveIcone),
+    ['red-apple', 'pear', 'banana', 'peach', 'mango', 'avocado']);
 });
