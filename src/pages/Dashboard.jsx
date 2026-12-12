@@ -105,17 +105,18 @@ const Dashboard = () => {
         subtext: `Grupo: ${v.grupo}`
       }));
 
+      // Marcadas na Agenda têm data concreta: vêm primeiro e por ordem de data, senão as do PNV (muitas) empurram-nas para fora das 5
       const agendaFuturas = eventos.filter(e => {
         if (e.tipo !== 'Vacina') return false;
         return new Date(e.data) >= new Date();
-      }).map(e => ({
+      }).sort((a, b) => new Date(a.data) - new Date(b.data)).map(e => ({
         id: `agenda-${e.id}`,
         titulo: e.titulo,
         dataFormatted: format(new Date(e.data), "d MMM, HH:mm", { locale: ptBR }),
         subtext: 'Agendada na Agenda'
       }));
 
-      return [...pnvFuturas, ...agendaFuturas].slice(0, 5);
+      return [...agendaFuturas, ...pnvFuturas].slice(0, 5);
     } else {
       const pnvPassadas = listToUse.filter(v => v.tomada || Boolean(v.dataAdministrada)).map(v => ({
         id: `pnv-${v.id}`,
