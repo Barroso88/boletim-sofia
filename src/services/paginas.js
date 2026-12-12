@@ -4,15 +4,14 @@ const CARREGADORES = {
   '/agenda': () => import('../pages/Agenda'),
   '/alimentacao': () => import('../pages/Alimentacao'),
   '/documentos': () => import('../pages/Documentos'),
-  '/peso': () => import('../pages/Peso'),
-  '/vacinas': () => import('../pages/Vacinas'),
+  '/saude': () => import('../pages/Saude'),
   '/leite': () => import('../pages/Leite'),
   '/definicoes': () => import('../pages/Definicoes'),
   '/perfil': () => import('../pages/Perfil'),
 };
 
 // Ordem de preparação em segundo plano: as mais usadas e as mais pesadas primeiro
-export const ORDEM_PREPARACAO = ['/leite', '/peso', '/agenda', '/vacinas', '/alimentacao', '/documentos', '/definicoes', '/perfil'];
+export const ORDEM_PREPARACAO = ['/leite', '/saude', '/agenda', '/alimentacao', '/documentos', '/definicoes', '/perfil'];
 
 const cache = new Map();
 

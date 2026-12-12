@@ -18,8 +18,8 @@ const parseDate = (d) => {
   return new Date(d);
 };
 
-const Peso = () => {
-  const [subTab, setSubTab] = useState('peso'); // 'peso' | 'altura'
+// `subTab` ('peso' | 'altura') vem da página Saúde, que tem o seletor
+const Peso = ({ subTab = 'peso' }) => {
 
   // ─── PESO STATES ─────────────────────────────────────────────────────────────
   const [registos, setRegistos] = useState([]);
@@ -196,24 +196,6 @@ const Peso = () => {
 
   return (
     <div className="page-container">
-
-      {/* Sub-tabs Selection Header */}
-      <div className="subtabs-container mb-4">
-        <button
-          className={`subtab-btn ${subTab === 'peso' ? 'active' : ''}`}
-          onClick={() => setSubTab('peso')}
-        >
-          <Scale size={18} />
-          <span>Peso (kg)</span>
-        </button>
-        <button
-          className={`subtab-btn ${subTab === 'altura' ? 'active' : ''}`}
-          onClick={() => setSubTab('altura')}
-        >
-          <Ruler size={18} />
-          <span>Altura (cm)</span>
-        </button>
-      </div>
 
       {/* ═══════════════════════════════════════════════════════════════════════
           SUB-TAB 1: PESO (KG)
