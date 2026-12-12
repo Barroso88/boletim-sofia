@@ -36,7 +36,7 @@
   border: 1.5px solid color-mix(in srgb, var(--cor) 45%, transparent);
   border-left: 7px solid var(--cor);
   border-radius: 22px;
-  background: linear-gradient(135deg, var(--cor-fundo), rgba(255, 255, 255, 0.85) 70%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cor) 22%, #fff), #fff 80%);
   box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--cor) 70%, transparent);
 }
 
@@ -264,4 +264,51 @@
   margin: 0.75rem 0.25rem 0;
   font-size: 0.85rem;
   color: var(--color-text-light, #64748b);
+}
+
+.indicacoes-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.indicacao-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem;
+  border-radius: 22px;
+  border: 1.5px solid color-mix(in srgb, var(--cor) 45%, transparent);
+  border-left: 7px solid var(--cor);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cor) 18%, #fff), #fff 80%);
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--cor) 70%, transparent);
+}
+
+.indicacao-icone {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cor);
+  color: #fff;
+  box-shadow: 0 6px 14px -6px var(--cor);
+}
+
+.indicacao-texto {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-text);
+}
+
+@media (max-width: 640px) {
+  .subtabs-4 .subtab-btn {
+    gap: 0.25rem;
+    padding: 0.55rem 0.3rem;
+    font-size: 0.78rem;
+    min-width: 0;
+  }
 }
