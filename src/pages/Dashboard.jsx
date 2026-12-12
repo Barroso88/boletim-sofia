@@ -318,7 +318,8 @@ const Dashboard = () => {
             className="glass-card animate-fade-in" 
             onClick={() => {
               sessionStorage.setItem('marcos_active_tab', 'saltos');
-              navigate('/marcos');
+              sessionStorage.setItem('leite_active_tab', 'marcos');
+              navigate('/leite');
             }}
             style={{ 
               marginTop: '1.25rem', 
