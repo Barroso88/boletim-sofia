@@ -10,9 +10,14 @@ export const ROTULOS_ESTADO = {
 // Os grupos da sopa, pela ordem em que se escolhe 1 de cada
 export const GRUPOS_LEGUMES = ['Base', 'Cor de laranja', 'Família da cebola / aromáticos', 'Folha ou verde'];
 
+// Os grupos da fruta, pela ordem em que se oferece
+export const GRUPOS_FRUTA = ['Primeiras escolhas habituais', 'Outras frutas possíveis'];
+
+const GRUPOS_CONHECIDOS = [...GRUPOS_LEGUMES, ...GRUPOS_FRUTA];
+
 const porNome = (a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt');
 
-// Agrupa por grupo: os da sopa primeiro (pela ordem acima), depois os outros por nome e, no fim, os sem grupo ('').
+// Agrupa por grupo: os conhecidos primeiro (pela ordem acima), depois os outros por nome e, no fim, os sem grupo ('').
 export const agruparAlimentos = (alimentos) => {
   const mapa = new Map();
   (Array.isArray(alimentos) ? alimentos : []).forEach((a) => {
@@ -21,7 +26,7 @@ export const agruparAlimentos = (alimentos) => {
     mapa.get(grupo).push(a);
   });
   const peso = (g) => {
-    const i = GRUPOS_LEGUMES.indexOf(g);
+    const i = GRUPOS_CONHECIDOS.indexOf(g);
     if (i >= 0) return [0, i, ''];
     return g === '' ? [2, 0, ''] : [1, 0, g];
   };

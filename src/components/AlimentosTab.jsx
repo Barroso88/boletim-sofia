@@ -2,15 +2,21 @@ import { useState, useEffect, useMemo } from 'react';
 import { Plus, Pencil, Trash2, Check, X, Hourglass } from 'lucide-react';
 import { format } from 'date-fns';
 import { api } from '../services/api';
-import { agruparAlimentos, mudarEstado, ESTADOS, ROTULOS_ESTADO, GRUPOS_LEGUMES } from '../services/alimentos';
+import { agruparAlimentos, mudarEstado, ESTADOS, ROTULOS_ESTADO, GRUPOS_LEGUMES, GRUPOS_FRUTA } from '../services/alimentos';
 import { agoraEmLisboa } from '../services/alimentacao';
 import '../pages/Leite.css';
 import '../pages/Alimentacao.css';
 
 const ICONES = { a_experimentar: Hourglass, tolerante: Check, intolerante: X };
 const TEXTOS = {
-  legume: { singular: 'legume', plural: 'legumes', acrescentar: 'Acrescentar legume', vazio: 'Ainda não há legumes.' },
-  fruta: { singular: 'fruta', plural: 'fruta', acrescentar: 'Acrescentar fruta', vazio: 'Ainda não há fruta.' },
+  legume: {
+    singular: 'legume', acrescentar: 'Acrescentar legume', vazio: 'Ainda não há legumes.', grupos: GRUPOS_LEGUMES, exemplo: 'Base',
+    dica: 'Para a sopa: 3 a 4 legumes de grupos diferentes (1 de cada grupo), cozidos sem sal, triturados e com 1 colher de chá de azeite cru no prato.',
+  },
+  fruta: {
+    singular: 'fruta', acrescentar: 'Acrescentar fruta', vazio: 'Ainda não há fruta.', grupos: GRUPOS_FRUTA, exemplo: 'Primeiras escolhas habituais',
+    dica: 'Uma fruta de cada vez (sem misturar várias na mesma toma), como sobremesa ou complemento — não em substituição de uma refeição principal.',
+  },
 };
 
 // Separador "Legumes" ou "Fruta": o que a Sofia pode comer e se tolera ou não.
@@ -84,13 +90,11 @@ const AlimentosTab = ({ tipo }) => {
                 list={`grupos-${tipo}`}
                 value={formulario.grupo}
                 onChange={mudar('grupo')}
-                placeholder={tipo === 'legume' ? 'Ex.: Base' : ''}
+                placeholder={`Ex.: ${t.exemplo}`}
               />
-              {tipo === 'legume' && (
-                <datalist id={`grupos-${tipo}`}>
-                  {GRUPOS_LEGUMES.map((g) => <option key={g} value={g} />)}
-                </datalist>
-              )}
+              <datalist id={`grupos-${tipo}`}>
+                {t.grupos.map((g) => <option key={g} value={g} />)}
+              </datalist>
             </div>
           </div>
           <div className="input-group">
@@ -112,6 +116,8 @@ const AlimentosTab = ({ tipo }) => {
           <span>{t.acrescentar}</span>
         </button>
       )}
+
+      <p className="alimento-dica">{t.dica}</p>
 
       {grupos.length === 0 ? (
         <div className="empty-state-card">

@@ -321,6 +321,28 @@ async function setupTables() {
       console.warn('Não foi possível semear os legumes (tenta outra vez no próximo arranque):', err.message);
     }
 
+    // Fruta inicial: semeada uma só vez, toda "a experimentar" (chave própria, para quem já tem os legumes)
+    try {
+      const semeada = await client.query("SELECT 1 FROM configuracoes WHERE chave = 'alimentos_fruta_semeado'");
+      if (semeada.rows.length === 0) {
+        await client.query('BEGIN');
+        let id = Date.now() + 2000;
+        for (const [grupo, frutas] of FRUTAS_INICIAIS) {
+          for (const [nome, notas] of frutas) {
+            await client.query(
+              "INSERT INTO alimentos (id, tipo, nome, grupo, estado, notas) VALUES ($1, 'fruta', $2, $3, 'a_experimentar', $4) ON CONFLICT (id) DO NOTHING",
+              [id++, nome, grupo, notas]
+            );
+          }
+        }
+        await client.query("INSERT INTO configuracoes (chave, valor) VALUES ('alimentos_fruta_semeado', '1') ON CONFLICT (chave) DO NOTHING");
+        await client.query('COMMIT');
+      }
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => {});
+      console.warn('Não foi possível semear a fruta (tenta outra vez no próximo arranque):', err.message);
+    }
+
     client.release();
   } catch (err) {
     isDbConnected = false;
@@ -333,6 +355,19 @@ const LEGUMES_INICIAIS = [
   ['Cor de laranja', ['Cenoura', 'Abóbora']],
   ['Família da cebola / aromáticos', ['Cebola', 'Alho', 'Alho-francês']],
   ['Folha ou verde', ['Alface', 'Brócolos', 'Couve-coração', 'Feijão-verde']],
+];
+
+const FRUTAS_INICIAIS = [
+  ['Primeiras escolhas habituais', [
+    ['Maçã', 'Crua raspada/esmagada ou cozida/assada sem açúcar.'],
+    ['Pera', 'Madura, crua raspada/esmagada ou cozida sem açúcar.'],
+    ['Banana', 'Madura, esmagada ou triturada.'],
+  ]],
+  ['Outras frutas possíveis', [
+    ['Papaia', 'Bem madura e esmagada/triturada.'],
+    ['Manga', 'Bem madura e esmagada/triturada.'],
+    ['Abacate', 'Bem maduro e esmagado/triturado.'],
+  ]],
 ];
 
 const PLANO_ALIMENTAR_INICIAL = [

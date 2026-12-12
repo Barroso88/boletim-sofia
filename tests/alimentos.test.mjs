@@ -57,3 +57,11 @@ test('um estado desconhecido não altera o alimento', () => {
   assert.deepEqual(mudarEstado(antes, 'xpto', '2026-12-12'), antes);
   assert.deepEqual(ESTADOS, ['a_experimentar', 'tolerante', 'intolerante']);
 });
+
+test('os grupos da fruta vêm pela ordem de introdução, não alfabética', () => {
+  const grupos = agruparAlimentos([
+    { id: 1, nome: 'Manga', grupo: 'Outras frutas possíveis' },
+    { id: 2, nome: 'Maçã', grupo: 'Primeiras escolhas habituais' },
+  ]).map((g) => g.grupo);
+  assert.deepEqual(grupos, ['Primeiras escolhas habituais', 'Outras frutas possíveis']);
+});
