@@ -68,3 +68,9 @@ test('semHoraValida devolve as refeições que o plano não consegue ordenar', (
   assert.deepEqual(semHoraValida([...plano, ...lixo]).map((r) => r.id), [9, 8, 7]);
   assert.deepEqual(semHoraValida(undefined), []);
 });
+
+test('periodoDoDia classifica a hora da refeição', async () => {
+  const { periodoDoDia } = await import('../src/services/alimentacao.js');
+  assert.deepEqual(['07:30', '10:30', '12:30', '16:00', '18:00', '19:30', '21:00', '', 'xx'].map(periodoDoDia),
+    ['manha', 'meiaManha', 'almoco', 'lanche', 'jantar', 'noite', 'noite', 'outro', 'outro']);
+});

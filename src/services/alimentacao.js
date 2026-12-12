@@ -29,3 +29,16 @@ export const agoraEmLisboa = (instante = new Date()) => {
   );
   return new Date(partes.year, partes.month - 1, partes.day, partes.hour, partes.minute, partes.second);
 };
+
+// Momento do dia de uma refeição (para escolher o ícone e a cor do cartão)
+export const periodoDoDia = (hora) => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(hora || ''));
+  if (!m) return 'outro';
+  const minutos = Number(m[1]) * 60 + Number(m[2]);
+  if (minutos < 9 * 60 + 30) return 'manha';
+  if (minutos < 12 * 60) return 'meiaManha';
+  if (minutos < 15 * 60) return 'almoco';
+  if (minutos < 17 * 60 + 30) return 'lanche';
+  if (minutos < 19 * 60) return 'jantar';
+  return 'noite';
+};

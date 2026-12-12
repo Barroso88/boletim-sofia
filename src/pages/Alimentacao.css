@@ -28,12 +28,33 @@
 }
 
 .alim-refeicao {
+  --cor: #f472b6;
+  --cor-fundo: rgba(244, 114, 182, 0.14);
   align-items: flex-start;
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--cor) 45%, transparent);
+  border-left: 7px solid var(--cor);
+  border-radius: 22px;
+  background: linear-gradient(135deg, var(--cor-fundo), rgba(255, 255, 255, 0.85) 70%);
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--cor) 70%, transparent);
 }
 
+.periodo-manha { --cor: #f59e0b; --cor-fundo: rgba(245, 158, 11, 0.16); }
+.periodo-meiaManha { --cor: #22c55e; --cor-fundo: rgba(34, 197, 94, 0.15); }
+.periodo-almoco { --cor: #f97316; --cor-fundo: rgba(249, 115, 22, 0.15); }
+.periodo-lanche { --cor: #ec4899; --cor-fundo: rgba(236, 72, 153, 0.14); }
+.periodo-jantar { --cor: #8b5cf6; --cor-fundo: rgba(139, 92, 246, 0.14); }
+.periodo-noite { --cor: #3b82f6; --cor-fundo: rgba(59, 130, 246, 0.14); }
+
 .alim-icone {
-  background: rgba(244, 114, 182, 0.12);
-  color: #db2777;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--cor);
+  color: #fff;
+  box-shadow: 0 6px 14px -6px var(--cor);
 }
 
 .alim-texto {
@@ -52,34 +73,19 @@
 }
 
 .alim-proxima {
-  border: 2px solid #f472b6;
-  background: rgba(244, 114, 182, 0.1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor) 35%, transparent), 0 10px 24px -10px var(--cor);
 }
 
 .alim-etiqueta {
   margin-left: 0.5rem;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  background: #f472b6;
+  background: var(--cor);
   color: #fff;
   font-size: 0.7rem;
   font-weight: 800;
   text-transform: uppercase;
   vertical-align: middle;
-}
-
-[data-theme="baby-natal"] .alim-proxima {
-  border-color: #c8102e;
-  background: rgba(200, 16, 46, 0.08);
-}
-
-[data-theme="baby-natal"] .alim-etiqueta {
-  background: #c8102e;
-}
-
-[data-theme="baby-natal"] .alim-icone {
-  background: rgba(200, 16, 46, 0.1);
-  color: #c8102e;
 }
 
 @media (max-width: 600px) {
