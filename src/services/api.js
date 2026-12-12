@@ -596,6 +596,38 @@ export const api = {
     fetchWithFallback(`${API_BASE}/plano-alimentar/${id}`, { method: 'DELETE' });
   },
 
+  // --- ALIMENTOS (legumes e fruta) ---
+  async getAlimentos(localKey = 'sofia_alimentos') {
+    const remote = await fetchWithFallback(`${API_BASE}/alimentos`);
+    if (remote && Array.isArray(remote)) {
+      localStorage.setItem(localKey, JSON.stringify(remote));
+      return remote;
+    }
+    const saved = localStorage.getItem(localKey);
+    return saved ? JSON.parse(saved) : [];
+  },
+
+  async saveAlimento(alimento, localKey = 'sofia_alimentos') {
+    const saved = localStorage.getItem(localKey);
+    const list = (saved ? JSON.parse(saved) : []).filter(a => a.id !== alimento.id);
+    list.push(alimento);
+    localStorage.setItem(localKey, JSON.stringify(list));
+
+    await fetchWithFallback(`${API_BASE}/alimentos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(alimento)
+    });
+  },
+
+  async deleteAlimento(id, localKey = 'sofia_alimentos') {
+    const saved = localStorage.getItem(localKey);
+    if (saved) {
+      localStorage.setItem(localKey, JSON.stringify(JSON.parse(saved).filter(a => a.id !== id)));
+    }
+    fetchWithFallback(`${API_BASE}/alimentos/${id}`, { method: 'DELETE' });
+  },
+
   // --- CONFIGURACOES ---
   async getConfiguracao(chave) {
     try {

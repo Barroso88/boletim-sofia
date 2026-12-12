@@ -1,0 +1,59 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { agruparAlimentos, mudarEstado, ESTADOS } from '../src/services/alimentos.js';
+
+const lista = [
+  { id: 1, nome: 'Cenoura', grupo: 'Cor de laranja', estado: 'a_experimentar' },
+  { id: 2, nome: 'Batata', grupo: 'Base', estado: 'tolerante' },
+  { id: 3, nome: 'Abóbora', grupo: 'Cor de laranja', estado: 'a_experimentar' },
+  { id: 4, nome: 'Chuchu', grupo: 'Base', estado: 'a_experimentar' },
+  { id: 5, nome: 'Espargos', grupo: null, estado: 'a_experimentar' },
+  { id: 6, nome: 'Courgette', grupo: 'Grupo meu', estado: 'a_experimentar' },
+];
+
+test('os grupos conhecidos vêm pela ordem da sopa e os outros depois', () => {
+  const grupos = agruparAlimentos(lista).map((g) => g.grupo);
+  assert.deepEqual(grupos, ['Base', 'Cor de laranja', 'Grupo meu', '']);
+});
+
+test('dentro de cada grupo os alimentos ficam por ordem alfabética', () => {
+  const g = agruparAlimentos(lista);
+  assert.deepEqual(g[0].itens.map((a) => a.nome), ['Batata', 'Chuchu']);
+  assert.deepEqual(g[1].itens.map((a) => a.nome), ['Abóbora', 'Cenoura']);
+});
+
+test('alimentos sem grupo ficam num grupo com nome vazio', () => {
+  const g = agruparAlimentos(lista);
+  assert.equal(g[3].grupo, '');
+  assert.equal(g[3].itens[0].nome, 'Espargos');
+});
+
+test('lista vazia ou inválida não dá grupos', () => {
+  assert.deepEqual(agruparAlimentos([]), []);
+  assert.deepEqual(agruparAlimentos(undefined), []);
+});
+
+test('ordena com acentos à portuguesa', () => {
+  const g = agruparAlimentos([
+    { id: 1, nome: 'Zebra', grupo: 'Base' }, { id: 2, nome: 'Água-pé', grupo: 'Base' }, { id: 3, nome: 'Bola', grupo: 'Base' },
+  ]);
+  assert.deepEqual(g[0].itens.map((a) => a.nome), ['Água-pé', 'Bola', 'Zebra']);
+});
+
+test('tolerante e intolerante guardam a data de hoje', () => {
+  assert.deepEqual(mudarEstado({ id: 1, estado: 'a_experimentar', data_estado: null }, 'tolerante', '2026-12-12'),
+    { id: 1, estado: 'tolerante', data_estado: '2026-12-12' });
+  assert.equal(mudarEstado({ id: 1 }, 'intolerante', '2026-12-12').data_estado, '2026-12-12');
+});
+
+test('voltar a "a experimentar" apaga a data', () => {
+  const a = mudarEstado({ id: 1, estado: 'tolerante', data_estado: '2026-12-01' }, 'a_experimentar', '2026-12-12');
+  assert.equal(a.estado, 'a_experimentar');
+  assert.equal(a.data_estado, null);
+});
+
+test('um estado desconhecido não altera o alimento', () => {
+  const antes = { id: 1, estado: 'tolerante', data_estado: '2026-12-01' };
+  assert.deepEqual(mudarEstado(antes, 'xpto', '2026-12-12'), antes);
+  assert.deepEqual(ESTADOS, ['a_experimentar', 'tolerante', 'intolerante']);
+});
