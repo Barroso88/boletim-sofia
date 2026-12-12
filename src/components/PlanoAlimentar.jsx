@@ -142,10 +142,10 @@ const PlanoAlimentar = () => {
                   <div className="alim-texto">
                     <div className="feeding-time">
                       {r.hora || 'sem hora'} · {r.nome}
-                      {eProxima && <span className="alim-etiqueta">{proxima.amanha ? 'próxima · amanhã' : 'próxima'}</span>}
                     </div>
                     {r.oferecer && <div className="alim-oferecer">{r.oferecer}</div>}
                     {r.notas && <div className="alim-notas">{r.notas}</div>}
+                    {eProxima && <span className="alim-etiqueta">{proxima.amanha ? 'próxima · amanhã' : 'próxima'}</span>}
                   </div>
                 </div>
                 {aConfirmar === r.id ? (
