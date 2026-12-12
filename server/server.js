@@ -256,6 +256,16 @@ async function setupTables() {
         notas TEXT
       );
 
+      CREATE TABLE IF NOT EXISTS alimentos (
+        id BIGINT PRIMARY KEY,
+        tipo TEXT NOT NULL,
+        nome TEXT NOT NULL,
+        grupo TEXT,
+        estado TEXT NOT NULL DEFAULT 'a_experimentar',
+        data_estado TEXT,
+        notas TEXT
+      );
+
       CREATE TABLE IF NOT EXISTS acessos (
         id BIGINT PRIMARY KEY,
         titulo TEXT NOT NULL,
@@ -289,12 +299,76 @@ async function setupTables() {
       console.warn('Não foi possível semear o plano alimentar (tenta outra vez no próximo arranque):', err.message);
     }
 
+    // Legumes iniciais (para a sopa): semeados uma só vez, todos "a experimentar"
+    try {
+      const semeados = await client.query("SELECT 1 FROM configuracoes WHERE chave = 'alimentos_legumes_semeado'");
+      if (semeados.rows.length === 0) {
+        await client.query('BEGIN');
+        let id = Date.now() + 1000;
+        for (const [grupo, nomes] of LEGUMES_INICIAIS) {
+          for (const nome of nomes) {
+            await client.query(
+              "INSERT INTO alimentos (id, tipo, nome, grupo, estado) VALUES ($1, 'legume', $2, $3, 'a_experimentar') ON CONFLICT (id) DO NOTHING",
+              [id++, nome, grupo]
+            );
+          }
+        }
+        await client.query("INSERT INTO configuracoes (chave, valor) VALUES ('alimentos_legumes_semeado', '1') ON CONFLICT (chave) DO NOTHING");
+        await client.query('COMMIT');
+      }
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => {});
+      console.warn('Não foi possível semear os legumes (tenta outra vez no próximo arranque):', err.message);
+    }
+
+    // Fruta inicial: semeada uma só vez, toda "a experimentar" (chave própria, para quem já tem os legumes)
+    try {
+      const semeada = await client.query("SELECT 1 FROM configuracoes WHERE chave = 'alimentos_fruta_semeado'");
+      if (semeada.rows.length === 0) {
+        await client.query('BEGIN');
+        let id = Date.now() + 2000;
+        for (const [grupo, frutas] of FRUTAS_INICIAIS) {
+          for (const [nome, notas] of frutas) {
+            await client.query(
+              "INSERT INTO alimentos (id, tipo, nome, grupo, estado, notas) VALUES ($1, 'fruta', $2, $3, 'a_experimentar', $4) ON CONFLICT (id) DO NOTHING",
+              [id++, nome, grupo, notas]
+            );
+          }
+        }
+        await client.query("INSERT INTO configuracoes (chave, valor) VALUES ('alimentos_fruta_semeado', '1') ON CONFLICT (chave) DO NOTHING");
+        await client.query('COMMIT');
+      }
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => {});
+      console.warn('Não foi possível semear a fruta (tenta outra vez no próximo arranque):', err.message);
+    }
+
     client.release();
   } catch (err) {
     isDbConnected = false;
     console.warn('PostgreSQL connection check failed. App will operate with in-memory / local fallback until DB is available:', err.message);
   }
 }
+
+const LEGUMES_INICIAIS = [
+  ['Base', ['Batata', 'Batata-doce', 'Chuchu', 'Curgete', 'Beringela', 'Couve-flor']],
+  ['Cor de laranja', ['Cenoura', 'Abóbora']],
+  ['Família da cebola / aromáticos', ['Cebola', 'Alho', 'Alho-francês']],
+  ['Folha ou verde', ['Alface', 'Brócolos', 'Couve-coração', 'Feijão-verde']],
+];
+
+const FRUTAS_INICIAIS = [
+  ['Primeiras escolhas habituais', [
+    ['Maçã', 'Crua raspada/esmagada ou cozida/assada sem açúcar.'],
+    ['Pera', 'Madura, crua raspada/esmagada ou cozida sem açúcar.'],
+    ['Banana', 'Madura, esmagada ou triturada.'],
+  ]],
+  ['Outras frutas possíveis', [
+    ['Papaia', 'Bem madura e esmagada/triturada.'],
+    ['Manga', 'Bem madura e esmagada/triturada.'],
+    ['Abacate', 'Bem maduro e esmagado/triturado.'],
+  ]],
+];
 
 const PLANO_ALIMENTAR_INICIAL = [
   ['08:00', 'Pequeno-almoço', 'Leite', 'Leite materno ou fórmula infantil.'],
@@ -1435,6 +1509,54 @@ app.post('/api/plano-alimentar', async (req, res) => {
 app.delete('/api/plano-alimentar/:id', async (req, res) => {
   try {
     await pool.query('DELETE FROM plano_alimentar WHERE id = $1', [req.params.id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// --- ALIMENTOS (legumes e fruta) ---
+const TIPOS_ALIMENTO = ['legume', 'fruta'];
+const ESTADOS_ALIMENTO = ['a_experimentar', 'tolerante', 'intolerante'];
+
+app.get('/api/alimentos', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM alimentos ORDER BY tipo ASC, nome ASC, id ASC');
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/alimentos', async (req, res) => {
+  const { id, tipo, nome, grupo, estado, data_estado, notas } = req.body || {};
+  const recordId = id === undefined || id === null ? Date.now() : Number(id);
+  if (!Number.isSafeInteger(recordId) || recordId <= 0) {
+    return res.status(400).json({ error: 'id inválido' });
+  }
+  if (!TIPOS_ALIMENTO.includes(tipo) || !String(nome || '').trim()) {
+    return res.status(400).json({ error: 'tipo (legume ou fruta) e nome são obrigatórios' });
+  }
+  const estadoFinal = estado || 'a_experimentar';
+  if (!ESTADOS_ALIMENTO.includes(estadoFinal)) {
+    return res.status(400).json({ error: 'estado inválido' });
+  }
+  try {
+    await pool.query(
+      'INSERT INTO alimentos (id, tipo, nome, grupo, estado, data_estado, notas) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO UPDATE SET tipo = $2, nome = $3, grupo = $4, estado = $5, data_estado = $6, notas = $7',
+      [recordId, tipo, String(nome).trim(), grupo || null, estadoFinal, data_estado || null, notas || null]
+    );
+    res.json({ success: true, id: recordId });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/alimentos/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ error: 'id inválido' });
+  try {
+    await pool.query('DELETE FROM alimentos WHERE id = $1', [id]);
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });

@@ -1,0 +1,180 @@
+import { useState, useEffect, useMemo } from 'react';
+import { Plus, Pencil, Trash2, Check, X, Hourglass } from 'lucide-react';
+import { format } from 'date-fns';
+import { api } from '../services/api';
+import { agruparAlimentos, mudarEstado, ESTADOS, ROTULOS_ESTADO, GRUPOS_LEGUMES, GRUPOS_FRUTA } from '../services/alimentos';
+import { agoraEmLisboa } from '../services/alimentacao';
+import '../pages/Leite.css';
+import '../pages/Alimentacao.css';
+
+const ICONES = { a_experimentar: Hourglass, tolerante: Check, intolerante: X };
+const TEXTOS = {
+  legume: {
+    singular: 'legume', acrescentar: 'Acrescentar legume', vazio: 'Ainda não há legumes.', grupos: GRUPOS_LEGUMES, exemplo: 'Base',
+    dica: 'Para a sopa: 3 a 4 legumes de grupos diferentes (1 de cada grupo), cozidos sem sal, triturados e com 1 colher de chá de azeite cru no prato.',
+  },
+  fruta: {
+    singular: 'fruta', acrescentar: 'Acrescentar fruta', vazio: 'Ainda não há fruta.', grupos: GRUPOS_FRUTA, exemplo: 'Primeiras escolhas habituais',
+    dica: 'Uma fruta de cada vez (sem misturar várias na mesma toma), como sobremesa ou complemento — não em substituição de uma refeição principal.',
+  },
+};
+
+// Separador "Legumes" ou "Fruta": o que a Sofia pode comer e se tolera ou não.
+const AlimentosTab = ({ tipo }) => {
+  const [alimentos, setAlimentos] = useState([]);
+  const [formulario, setFormulario] = useState(null);
+  const [aConfirmar, setAConfirmar] = useState(null);
+  const t = TEXTOS[tipo];
+
+  useEffect(() => {
+    api.getAlimentos().then((lista) => setAlimentos(lista || []));
+  }, []);
+
+  const doTipo = useMemo(() => alimentos.filter((a) => a.tipo === tipo), [alimentos, tipo]);
+  const grupos = useMemo(() => agruparAlimentos(doTipo), [doTipo]);
+
+  const guardarAlimento = (alimento) => {
+    setAlimentos((lista) => [alimento, ...lista.filter((a) => a.id !== alimento.id)]);
+    api.saveAlimento(alimento);
+  };
+
+  const escolherEstado = (alimento, estado) => {
+    const hoje = format(agoraEmLisboa(), 'yyyy-MM-dd');
+    guardarAlimento(mudarEstado(alimento, estado, hoje));
+  };
+
+  const guardarFormulario = (e) => {
+    e.preventDefault();
+    const nome = formulario.nome.trim();
+    if (!nome) return;
+    const base = formulario.id ? alimentos.find((a) => a.id === formulario.id) : null;
+    guardarAlimento({
+      estado: 'a_experimentar',
+      data_estado: null,
+      ...base,
+      id: formulario.id || Date.now(),
+      tipo,
+      nome,
+      grupo: formulario.grupo.trim() || null,
+      notas: formulario.notas.trim() || null,
+    });
+    setFormulario(null);
+  };
+
+  const apagar = (id) => {
+    setAlimentos((lista) => lista.filter((a) => a.id !== id));
+    api.deleteAlimento(id);
+    setAConfirmar(null);
+  };
+
+  const abrir = (a) =>
+    setFormulario({ id: a ? a.id : null, nome: a ? a.nome : '', grupo: a ? a.grupo || '' : '', notas: a ? a.notas || '' : '' });
+  const mudar = (campo) => (e) => setFormulario((f) => ({ ...f, [campo]: e.target.value }));
+
+  return (
+    <>
+      {formulario ? (
+        <form className="add-form-card" onSubmit={guardarFormulario}>
+          <h3 className="h3" style={{ marginBottom: '1rem' }}>
+            {formulario.id ? `Editar ${t.singular}` : `Novo ${t.singular}`}
+          </h3>
+          <div className="alim-form-grid">
+            <div className="input-group">
+              <label className="input-label">Nome</label>
+              <input className="input-field" value={formulario.nome} onChange={mudar('nome')} required autoFocus />
+            </div>
+            <div className="input-group">
+              <label className="input-label">Grupo (opcional)</label>
+              <input
+                className="input-field"
+                list={`grupos-${tipo}`}
+                value={formulario.grupo}
+                onChange={mudar('grupo')}
+                placeholder={`Ex.: ${t.exemplo}`}
+              />
+              <datalist id={`grupos-${tipo}`}>
+                {t.grupos.map((g) => <option key={g} value={g} />)}
+              </datalist>
+            </div>
+          </div>
+          <div className="input-group">
+            <label className="input-label">Notas (reação, quando provou…)</label>
+            <textarea className="input-field" rows={3} value={formulario.notas} onChange={mudar('notas')} />
+          </div>
+          <div style={{ display: 'flex', gap: '0.75rem' }}>
+            <button type="button" className="btn btn-outline" style={{ flex: 1, borderRadius: '16px', padding: '0.85rem' }} onClick={() => setFormulario(null)}>
+              Cancelar
+            </button>
+            <button type="submit" className="btn btn-primary" style={{ flex: 1.5, borderRadius: '16px', padding: '0.85rem' }}>
+              Guardar
+            </button>
+          </div>
+        </form>
+      ) : (
+        <button className="btn-quick-add" onClick={() => abrir(null)}>
+          <Plus size={22} />
+          <span>{t.acrescentar}</span>
+        </button>
+      )}
+
+      <p className="alimento-dica">{t.dica}</p>
+
+      {grupos.length === 0 ? (
+        <div className="empty-state-card">
+          <h4 style={{ margin: '0 0 0.25rem 0', color: 'var(--color-text)', fontWeight: 800 }}>{t.vazio}</h4>
+          <p className="text-secondary" style={{ fontSize: '0.85rem', margin: 0 }}>Toca no botão acima para acrescentar.</p>
+        </div>
+      ) : (
+        grupos.map(({ grupo, itens }) => (
+          <section key={grupo || 'sem-grupo'} className="alimento-grupo">
+            {grupo && <h3 className="alimento-grupo-titulo">{grupo}</h3>}
+            <div className="alimentos-grelha">
+              {itens.map((a) => (
+                <div key={a.id} className={`alimento-card estado-${a.estado}`}>
+                  <div className="alimento-topo">
+                    <strong className="alimento-nome">{a.nome}</strong>
+                    {aConfirmar === a.id ? (
+                      <div className="btn-action-group">
+                        <button type="button" className="btn btn-outline" onClick={() => setAConfirmar(null)}>Manter</button>
+                        <button type="button" className="btn btn-primary" onClick={() => apagar(a.id)}>Apagar</button>
+                      </div>
+                    ) : (
+                      <div className="btn-action-group">
+                        <button className="btn-action-edit" onClick={() => abrir(a)} title="Editar"><Pencil size={15} /></button>
+                        <button className="btn-action-delete" onClick={() => setAConfirmar(a.id)} title="Apagar"><Trash2 size={15} /></button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="alimento-estados" role="group" aria-label={`Estado de ${a.nome}`}>
+                    {ESTADOS.map((estado) => {
+                      const Icone = ICONES[estado];
+                      return (
+                        <button
+                          key={estado}
+                          type="button"
+                          className={`estado-btn estado-${estado}${a.estado === estado ? ' ativo' : ''}`}
+                          aria-pressed={a.estado === estado}
+                          onClick={() => a.estado !== estado && escolherEstado(a, estado)}
+                          title={ROTULOS_ESTADO[estado]}
+                        >
+                          <Icone size={14} />
+                          <span>{ROTULOS_ESTADO[estado]}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {a.data_estado && a.estado !== 'a_experimentar' && (
+                    <div className="alimento-data">{ROTULOS_ESTADO[a.estado]} desde {a.data_estado.split('-').reverse().join('/')}</div>
+                  )}
+                  {a.notas && <div className="alim-notas">{a.notas}</div>}
+                </div>
+              ))}
+            </div>
+          </section>
+        ))
+      )}
+    </>
+  );
+};
+
+export default AlimentosTab;
