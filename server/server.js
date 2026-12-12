@@ -248,6 +248,14 @@ async function setupTables() {
       ALTER TABLE perfil ADD COLUMN IF NOT EXISTS cidade TEXT;
       ALTER TABLE perfil ADD COLUMN IF NOT EXISTS data_provavel_parto TEXT;
 
+      CREATE TABLE IF NOT EXISTS plano_alimentar (
+        id BIGINT PRIMARY KEY,
+        hora TEXT NOT NULL,
+        nome TEXT NOT NULL,
+        oferecer TEXT,
+        notas TEXT
+      );
+
       CREATE TABLE IF NOT EXISTS acessos (
         id BIGINT PRIMARY KEY,
         titulo TEXT NOT NULL,
@@ -256,12 +264,38 @@ async function setupTables() {
       );
     `);
 
+    // Plano alimentar inicial: semeado uma só vez (apagar tudo não o faz voltar)
+    const semeado = await client.query("SELECT 1 FROM configuracoes WHERE chave = 'alimentacao_semeado'");
+    if (semeado.rows.length === 0) {
+      let id = Date.now();
+      for (const [hora, nome, oferecer, notas] of PLANO_ALIMENTAR_INICIAL) {
+        await client.query(
+          'INSERT INTO plano_alimentar (id, hora, nome, oferecer, notas) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING',
+          [id++, hora, nome, oferecer, notas]
+        );
+      }
+      await client.query(
+        "INSERT INTO configuracoes (chave, valor) VALUES ('alimentacao_fase', $1) ON CONFLICT (chave) DO NOTHING",
+        ['1.º passo – sopa de legumes']
+      );
+      await client.query("INSERT INTO configuracoes (chave, valor) VALUES ('alimentacao_semeado', '1')");
+    }
+
     client.release();
   } catch (err) {
     isDbConnected = false;
     console.warn('PostgreSQL connection check failed. App will operate with in-memory / local fallback until DB is available:', err.message);
   }
 }
+
+const PLANO_ALIMENTAR_INICIAL = [
+  ['08:00', 'Pequeno-almoço', 'Leite', 'Leite materno ou fórmula infantil.'],
+  ['10:30', 'Meio da manhã', 'Fruta (½) ou leite', 'Nos dias em que não der fruta a esta hora, mantém o leite.'],
+  ['12:30', 'Almoço', 'Sopa de legumes + fruta (½)', 'Dose de sopa entre 120 mL e 150 mL. A fruta entra como sobremesa (metade da porção), 2 a 3 dias após iniciar a sopa.'],
+  ['16:00', 'Lanche', 'Papa ou leite', 'Papa de cereais (ex.: Holle ou Hero Baby).'],
+  ['18:00', 'Snack / Final da tarde', 'Leite', 'Mantém o leite (pode ajustar-se consoante a hora do jantar).'],
+  ['19:30', 'Jantar / Ceia', 'Leite', 'Mantém o leite nesta fase inicial (a 2.ª sopa entra mais tarde).'],
+];
 
 setupTables();
 
@@ -1362,6 +1396,42 @@ function formatProximaData(targetDate, nowLisbon) {
     return `${dayName} às ${timeStr}`;
   }
 }
+
+// --- PLANO ALIMENTAR ---
+app.get('/api/plano-alimentar', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM plano_alimentar ORDER BY hora ASC, id ASC');
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/plano-alimentar', async (req, res) => {
+  const { id, hora, nome, oferecer, notas } = req.body || {};
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora || '') || !String(nome || '').trim()) {
+    return res.status(400).json({ error: 'hora (HH:mm) e nome são obrigatórios' });
+  }
+  const recordId = id || Date.now();
+  try {
+    await pool.query(
+      'INSERT INTO plano_alimentar (id, hora, nome, oferecer, notas) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO UPDATE SET hora = $2, nome = $3, oferecer = $4, notas = $5',
+      [recordId, hora, String(nome).trim(), oferecer || null, notas || null]
+    );
+    res.json({ success: true, id: recordId });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/plano-alimentar/:id', async (req, res) => {
+  try {
+    await pool.query('DELETE FROM plano_alimentar WHERE id = $1', [req.params.id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 app.get('/api/ha/status', async (req, res) => {
   try {
