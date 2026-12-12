@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Baby, Calendar, Utensils, FileText, HeartPulse, Settings, ClipboardList, RefreshCw } from 'lucide-react';
+import { Baby, Calendar, Utensils, HeartPulse, Settings, ClipboardList, RefreshCw } from 'lucide-react';
 import VitaminaModal from './VitaminaModal';
 import { isNatalAtivo, getNeve, NATAL_CABECALHO } from '../services/natal';
 import { preCarregar } from '../services/paginas';
@@ -83,7 +83,6 @@ const Layout = ({ children }) => {
     { path: '/', label: 'Início', icon: <Baby size={20} /> },
     { path: '/agenda', label: 'Agenda', icon: <Calendar size={20} /> },
     { path: '/alimentacao', label: 'Alimentação', icon: <Utensils size={20} /> },
-    { path: '/documentos', label: 'Documentos', icon: <FileText size={20} /> },
     { path: '/saude', label: 'Saúde', icon: <HeartPulse size={20} /> },
     { path: '/leite', label: 'Registos', icon: <ClipboardList size={20} /> },
   ];
