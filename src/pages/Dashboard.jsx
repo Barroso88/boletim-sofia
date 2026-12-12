@@ -74,7 +74,8 @@ const Dashboard = () => {
   const getConsultas = (futuras) => {
     const hoje = new Date();
     const filtradas = eventos.filter(e => {
-      if (!isConsultaExameAnalise(e.tipo)) return false;
+      // As vacinas marcadas na Agenda contam como próximas consultas (as do PNV ficam na coluna Vacinas)
+      if (!isConsultaExameAnalise(e.tipo) && !(futuras && e.tipo === 'Vacina')) return false;
       const d = new Date(e.data);
       return futuras ? d >= hoje : d < hoje;
     });
@@ -105,18 +106,7 @@ const Dashboard = () => {
         subtext: `Grupo: ${v.grupo}`
       }));
 
-      // Marcadas na Agenda têm data concreta: vêm primeiro e por ordem de data, senão as do PNV (muitas) empurram-nas para fora das 5
-      const agendaFuturas = eventos.filter(e => {
-        if (e.tipo !== 'Vacina') return false;
-        return new Date(e.data) >= new Date();
-      }).sort((a, b) => new Date(a.data) - new Date(b.data)).map(e => ({
-        id: `agenda-${e.id}`,
-        titulo: e.titulo,
-        dataFormatted: format(new Date(e.data), "d MMM, HH:mm", { locale: ptBR }),
-        subtext: 'Agendada na Agenda'
-      }));
-
-      return [...agendaFuturas, ...pnvFuturas].slice(0, 5);
+      return pnvFuturas.slice(0, 5);
     } else {
       const pnvPassadas = listToUse.filter(v => v.tomada || Boolean(v.dataAdministrada)).map(v => ({
         id: `pnv-${v.id}`,
