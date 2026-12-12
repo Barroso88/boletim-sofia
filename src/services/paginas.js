@@ -3,7 +3,6 @@
 const CARREGADORES = {
   '/agenda': () => import('../pages/Agenda'),
   '/alimentacao': () => import('../pages/Alimentacao'),
-  '/documentos': () => import('../pages/Documentos'),
   '/saude': () => import('../pages/Saude'),
   '/leite': () => import('../pages/Leite'),
   '/definicoes': () => import('../pages/Definicoes'),
@@ -11,7 +10,7 @@ const CARREGADORES = {
 };
 
 // Ordem de preparação em segundo plano: as mais usadas e as mais pesadas primeiro
-export const ORDEM_PREPARACAO = ['/leite', '/saude', '/agenda', '/alimentacao', '/documentos', '/definicoes', '/perfil'];
+export const ORDEM_PREPARACAO = ['/leite', '/saude', '/agenda', '/alimentacao', '/definicoes', '/perfil'];
 
 const cache = new Map();
 

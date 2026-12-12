@@ -19,6 +19,12 @@ function ParaSaude({ separador }) {
   return <Navigate to="/saude" replace />;
 }
 
+// Documentos vive agora dentro do Perfil; os favoritos antigos de /documentos continuam a funcionar
+function DocumentosParaPerfil() {
+  sessionStorage.setItem('perfil_active_tab', 'documentos');
+  return <Navigate to="/perfil" replace />;
+}
+
 // As rotas ficam dentro do router para o aviso de erro se limpar sozinho ao mudar de separador.
 function Rotas() {
   const { pathname } = useLocation();
@@ -30,7 +36,7 @@ function Rotas() {
           <Route path="/agenda" element={<Pagina caminho="/agenda" />} />
           <Route path="/alimentacao" element={<Pagina caminho="/alimentacao" />} />
           <Route path="/marcos" element={<MarcosParaRegistos />} />
-          <Route path="/documentos" element={<Pagina caminho="/documentos" />} />
+          <Route path="/documentos" element={<DocumentosParaPerfil />} />
           <Route path="/saude" element={<Pagina caminho="/saude" />} />
           <Route path="/peso" element={<ParaSaude separador="peso" />} />
           <Route path="/vacinas" element={<ParaSaude separador="vacinas" />} />
