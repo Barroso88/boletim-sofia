@@ -514,6 +514,16 @@
   border-radius: 16px;
 }
 
+.quick-snapshot-card.meal-card .snapshot-icon-badge {
+  color: #db2777;
+}
+
+.quick-snapshot-card.meal-card .snapshot-body {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+}
+
 .meal-when {
   font-size: 1.1rem;
   color: var(--color-text);
@@ -522,6 +532,10 @@
 .meal-what {
   font-weight: 700;
   margin: 0.25rem 0;
+}
+
+[data-theme="baby-natal"] .quick-snapshot-card.meal-card .snapshot-icon-badge {
+  color: #c8102e;
 }
 
 [data-theme="baby-natal"] .quick-snapshot-card.meal-card {
