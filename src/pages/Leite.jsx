@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { format, parseISO, formatDistanceToNow, subDays, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Plus, Milk, Trash2, Calendar as CalendarIcon, Clock, Minus, Sparkles, ChevronLeft, ChevronRight, Droplets, Layers, Pencil, AlertTriangle, X, BarChart2, TrendingUp, Award, Package, Moon } from 'lucide-react';
+import { Star, Plus, Milk, Trash2, Calendar as CalendarIcon, Clock, Minus, Sparkles, ChevronLeft, ChevronRight, Droplets, Layers, Pencil, AlertTriangle, X, BarChart2, TrendingUp, Award, Package, Moon } from 'lucide-react';
 import { api } from '../services/api';
 import { comAutor } from '../services/quem';
 import Quem from '../components/Quem';
@@ -20,6 +20,7 @@ const DIAPER_TYPES = [
 ];
 
 import BanhosTab from '../components/BanhosTab';
+import Marcos from './Marcos';
 import banhoIcon from '../assets/icons/baby-bath.svg';
 
 const Leite = () => {
@@ -623,7 +624,7 @@ const Leite = () => {
       {/* Header */}
       <header className="page-header mb-2">
         <h1 className="page-title">
-          <span>Leite, Fraldas, Sono & Banho</span>
+          <span>Leite, Fraldas, Sono, Banho & Marcos</span>
           <Sparkles size={24} style={{ color: 'var(--color-secondary)' }} />
         </h1>
         <p className="text-secondary" style={{ marginTop: '0.2rem' }}>Acompanhamento diário da Sofia</p>
@@ -659,9 +660,17 @@ const Leite = () => {
           <img src={banhoIcon} alt="" style={{ width: '18px', height: '18px', objectFit: 'contain' }} />
           <span>Banhos</span>
         </button>
+        <button
+          className={`sub-tab-btn btn-marcos ${activeSubTab === 'marcos' ? 'active' : ''}`}
+          onClick={() => setActiveSubTab('marcos')}
+        >
+          <Star size={18} />
+          <span>Marcos</span>
+        </button>
       </div>
 
-      {/* Date Navigation Bar */}
+      {/* Date Navigation Bar (Marcos não depende do dia) */}
+      {activeSubTab !== 'marcos' && (
       <div className="date-selector-bar">
         <button className="btn-icon" onClick={() => mudarDia(-1)} title="Dia anterior">
           <ChevronLeft size={20} />
@@ -696,6 +705,7 @@ const Leite = () => {
           <ChevronRight size={20} />
         </button>
       </div>
+      )}
 
       {/* ─── TAB 1: LEITE ────────────────────────────────────────────────── */}
       {activeSubTab === 'leite' && (
@@ -1009,6 +1019,9 @@ const Leite = () => {
 
       {/* ─── TAB 4: BANHOS ─── */}
       {activeSubTab === 'banhos' && <BanhosTab data={dataSelecionada} />}
+
+      {/* ─── TAB 5: MARCOS ─── */}
+      {activeSubTab === 'marcos' && <Marcos />}
 
       {/* ─── TAB 2: FRALDAS ──────────────────────────────────────────────── */}
       {activeSubTab === 'fraldas' && (

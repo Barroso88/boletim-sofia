@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { differenceInMonths, differenceInDays, differenceInYears, format, differenceInWeeks } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Calendar, Syringe, Milk, Sparkles, Clock, Moon, Layers, CloudRain, Sun } from 'lucide-react';
+import { Calendar, Syringe, Milk, Sparkles, Clock, Moon, Layers, CloudRain, Sun, Utensils } from 'lucide-react';
 import { tempoDesdeBanho } from '../services/banhos';
+import { proximaRefeicao, agoraEmLisboa } from '../services/alimentacao';
 import banhoIcon from '../assets/icons/baby-bath.svg';
 import { api } from '../services/api';
 import { comAutor } from '../services/quem';
@@ -42,6 +43,7 @@ const Dashboard = () => {
   const [registosLeite, setRegistosLeite] = useState([]);
   const [registosFraldas, setRegistosFraldas] = useState([]);
   const [registosBanhos, setRegistosBanhos] = useState([]);
+  const [planoAlimentar, setPlanoAlimentar] = useState([]);
   const [registosSonos, setRegistosSonos] = useState([]);
   const [dpp, setDpp] = useState(null);
 
@@ -51,6 +53,7 @@ const Dashboard = () => {
     api.getLeite().then(data => setRegistosLeite(data || []));
     api.getFraldas().then(data => setRegistosFraldas(data || []));
     api.getBanhos().then(data => setRegistosBanhos(data || []));
+    api.getPlanoAlimentar().then(data => setPlanoAlimentar(data || []));
     api.getSonos().then(data => setRegistosSonos(data || []));
     api.getPerfil().then(data => {
       if (data && data.data_provavel_parto) {
@@ -161,6 +164,7 @@ const Dashboard = () => {
   const ultimaFralda = sortedFraldas[0];
 
   const ultimoBanho = [...registosBanhos].sort((a, b) => `${b.data}T${b.hora}`.localeCompare(`${a.data}T${a.hora}`))[0];
+  const proxima = proximaRefeicao(planoAlimentar, agoraEmLisboa());
   const desdeBanho = ultimoBanho ? tempoDesdeBanho(ultimoBanho.data, ultimoBanho.hora) : null;
 
   const getSonoEffectiveTime = (s) => {
@@ -318,7 +322,8 @@ const Dashboard = () => {
             className="glass-card animate-fade-in" 
             onClick={() => {
               sessionStorage.setItem('marcos_active_tab', 'saltos');
-              navigate('/marcos');
+              sessionStorage.setItem('leite_active_tab', 'marcos');
+              navigate('/leite');
             }}
             style={{ 
               marginTop: '1.25rem', 
@@ -687,6 +692,33 @@ const Dashboard = () => {
             </>
           ) : (
             <div className="snapshot-empty">Sem registos de banho</div>
+          )}
+        </div>
+
+        {/* Card 5: Próxima refeição */}
+        <div className="quick-snapshot-card meal-card glass-card" onClick={() => navigate('/alimentacao')}>
+          <div className="snapshot-header">
+            <div className="snapshot-title-group">
+              <div className="snapshot-icon-badge">
+                <Utensils size={30} />
+              </div>
+              <div>
+                <h3 className="snapshot-title">Próxima refeição</h3>
+                <p className="snapshot-subtitle">Alimentação</p>
+              </div>
+            </div>
+          </div>
+
+          {proxima ? (
+            <div className="snapshot-body">
+              <div className="meal-when">
+                {proxima.amanha ? 'amanhã às ' : ''}<strong>{proxima.refeicao.hora}</strong> · {proxima.refeicao.nome}
+              </div>
+              {proxima.refeicao.oferecer && <div className="meal-what">{proxima.refeicao.oferecer}</div>}
+              {proxima.refeicao.notas && <div className="snapshot-meta">{proxima.refeicao.notas}</div>}
+            </div>
+          ) : (
+            <div className="snapshot-empty">Sem plano alimentar</div>
           )}
         </div>
       </div>

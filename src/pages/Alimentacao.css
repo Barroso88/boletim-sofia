@@ -1,0 +1,89 @@
+.alim-fase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(244, 114, 182, 0.35);
+}
+
+.alim-fase-form {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.alim-fase-form .input-field {
+  flex: 1 1 200px;
+}
+
+.alim-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.75rem;
+}
+
+.alim-refeicao {
+  align-items: flex-start;
+}
+
+.alim-icone {
+  background: rgba(244, 114, 182, 0.12);
+  color: #db2777;
+}
+
+.alim-texto {
+  min-width: 0;
+}
+
+.alim-oferecer {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.alim-notas {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, #64748b);
+  margin-top: 0.15rem;
+}
+
+.alim-proxima {
+  border: 2px solid #f472b6;
+  background: rgba(244, 114, 182, 0.1);
+}
+
+.alim-etiqueta {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #f472b6;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+[data-theme="baby-natal"] .alim-proxima {
+  border-color: #c8102e;
+  background: rgba(200, 16, 46, 0.08);
+}
+
+[data-theme="baby-natal"] .alim-etiqueta {
+  background: #c8102e;
+}
+
+[data-theme="baby-natal"] .alim-icone {
+  background: rgba(200, 16, 46, 0.1);
+  color: #c8102e;
+}
+
+@media (max-width: 600px) {
+  .alim-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

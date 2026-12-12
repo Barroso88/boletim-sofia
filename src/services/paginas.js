@@ -2,7 +2,7 @@
 // Uma página já carregada aparece logo, sem esperar nem mostrar ecrã em branco.
 const CARREGADORES = {
   '/agenda': () => import('../pages/Agenda'),
-  '/marcos': () => import('../pages/Marcos'),
+  '/alimentacao': () => import('../pages/Alimentacao'),
   '/documentos': () => import('../pages/Documentos'),
   '/peso': () => import('../pages/Peso'),
   '/vacinas': () => import('../pages/Vacinas'),
@@ -12,7 +12,7 @@ const CARREGADORES = {
 };
 
 // Ordem de preparação em segundo plano: as mais usadas e as mais pesadas primeiro
-export const ORDEM_PREPARACAO = ['/leite', '/peso', '/agenda', '/vacinas', '/marcos', '/documentos', '/definicoes', '/perfil'];
+export const ORDEM_PREPARACAO = ['/leite', '/peso', '/agenda', '/vacinas', '/alimentacao', '/documentos', '/definicoes', '/perfil'];
 
 const cache = new Map();
 

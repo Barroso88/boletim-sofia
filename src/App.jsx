@@ -1,11 +1,17 @@
 import { Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import Pagina from './components/Pagina';
 import ErroPagina from './components/ErroPagina';
 import { aplicarTema } from './services/natal';
 import { ORDEM_PREPARACAO, preCarregar, recarregarSeFicheiroEmFalta } from './services/paginas';
+
+// "Marcos" vive agora dentro de Registos; os favoritos antigos de /marcos continuam a funcionar
+function MarcosParaRegistos() {
+  sessionStorage.setItem('leite_active_tab', 'marcos');
+  return <Navigate to="/leite" replace />;
+}
 
 // As rotas ficam dentro do router para o aviso de erro se limpar sozinho ao mudar de separador.
 function Rotas() {
@@ -16,7 +22,8 @@ function Rotas() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/agenda" element={<Pagina caminho="/agenda" />} />
-          <Route path="/marcos" element={<Pagina caminho="/marcos" />} />
+          <Route path="/alimentacao" element={<Pagina caminho="/alimentacao" />} />
+          <Route path="/marcos" element={<MarcosParaRegistos />} />
           <Route path="/documentos" element={<Pagina caminho="/documentos" />} />
           <Route path="/peso" element={<Pagina caminho="/peso" />} />
           <Route path="/vacinas" element={<Pagina caminho="/vacinas" />} />
