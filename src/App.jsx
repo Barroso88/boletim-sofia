@@ -13,6 +13,12 @@ function MarcosParaRegistos() {
   return <Navigate to="/leite" replace />;
 }
 
+// Peso, Altura e Vacinas vivem agora dentro de Saúde; os favoritos antigos continuam a funcionar
+function ParaSaude({ separador }) {
+  sessionStorage.setItem('saude_active_tab', separador);
+  return <Navigate to="/saude" replace />;
+}
+
 // As rotas ficam dentro do router para o aviso de erro se limpar sozinho ao mudar de separador.
 function Rotas() {
   const { pathname } = useLocation();
@@ -25,8 +31,9 @@ function Rotas() {
           <Route path="/alimentacao" element={<Pagina caminho="/alimentacao" />} />
           <Route path="/marcos" element={<MarcosParaRegistos />} />
           <Route path="/documentos" element={<Pagina caminho="/documentos" />} />
-          <Route path="/peso" element={<Pagina caminho="/peso" />} />
-          <Route path="/vacinas" element={<Pagina caminho="/vacinas" />} />
+          <Route path="/saude" element={<Pagina caminho="/saude" />} />
+          <Route path="/peso" element={<ParaSaude separador="peso" />} />
+          <Route path="/vacinas" element={<ParaSaude separador="vacinas" />} />
           <Route path="/leite" element={<Pagina caminho="/leite" />} />
           <Route path="/definicoes" element={<Pagina caminho="/definicoes" />} />
           <Route path="/perfil" element={<Pagina caminho="/perfil" />} />
