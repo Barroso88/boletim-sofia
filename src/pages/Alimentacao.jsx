@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Plus, Pencil, Trash2, Utensils, Sparkles } from 'lucide-react';
 import { api } from '../services/api';
-import { ordenarPlano, proximaRefeicao, agoraEmLisboa } from '../services/alimentacao';
+import { ordenarPlano, semHoraValida, proximaRefeicao, agoraEmLisboa } from '../services/alimentacao';
 import './Leite.css';
 import './Alimentacao.css';
 
@@ -21,6 +21,9 @@ const Alimentacao = () => {
   }, []);
 
   const ordenado = useMemo(() => ordenarPlano(plano), [plano]);
+  // Refeições com hora estragada ficam no fim, para se poderem corrigir ou apagar
+  const invalidas = useMemo(() => semHoraValida(plano), [plano]);
+  const lista = useMemo(() => [...ordenado, ...invalidas], [ordenado, invalidas]);
   const proxima = proximaRefeicao(plano, agoraEmLisboa());
 
   const guardarFase = (e) => {
@@ -123,7 +126,7 @@ const Alimentacao = () => {
       )}
 
       <div className="feedings-list">
-        {ordenado.length === 0 ? (
+        {lista.length === 0 ? (
           <div className="empty-state-card">
             <h4 style={{ margin: '0 0 0.25rem 0', color: 'var(--color-text)', fontWeight: 800 }}>Sem plano</h4>
             <p className="text-secondary" style={{ fontSize: '0.85rem', margin: 0 }}>
@@ -131,7 +134,7 @@ const Alimentacao = () => {
             </p>
           </div>
         ) : (
-          ordenado.map((r) => {
+          lista.map((r) => {
             const eProxima = proxima && proxima.refeicao.id === r.id;
             return (
               <div key={r.id} className={`feeding-card alim-refeicao${eProxima ? ' alim-proxima' : ''}`}>
@@ -141,7 +144,7 @@ const Alimentacao = () => {
                   </div>
                   <div className="alim-texto">
                     <div className="feeding-time">
-                      {r.hora} · {r.nome}
+                      {r.hora || 'sem hora'} · {r.nome}
                       {eProxima && <span className="alim-etiqueta">{proxima.amanha ? 'próxima · amanhã' : 'próxima'}</span>}
                     </div>
                     {r.oferecer && <div className="alim-oferecer">{r.oferecer}</div>}
@@ -155,7 +158,7 @@ const Alimentacao = () => {
                   </div>
                 ) : (
                   <div className="btn-action-group">
-                    <button className="btn-action-edit" onClick={() => setFormulario({ ...VAZIA, ...r })} title="Editar refeição">
+                    <button className="btn-action-edit" onClick={() => setFormulario({ ...VAZIA, ...r, hora: r.hora || VAZIA.hora })} title="Editar refeição">
                       <Pencil size={17} />
                     </button>
                     <button className="btn-action-delete" onClick={() => setAConfirmar(r.id)} title="Apagar refeição">

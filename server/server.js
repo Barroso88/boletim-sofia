@@ -264,21 +264,29 @@ async function setupTables() {
       );
     `);
 
-    // Plano alimentar inicial: semeado uma só vez (apagar tudo não o faz voltar)
-    const semeado = await client.query("SELECT 1 FROM configuracoes WHERE chave = 'alimentacao_semeado'");
-    if (semeado.rows.length === 0) {
-      let id = Date.now();
-      for (const [hora, nome, oferecer, notas] of PLANO_ALIMENTAR_INICIAL) {
+    // Plano alimentar inicial: semeado uma só vez (apagar tudo não o faz voltar).
+    // Tudo numa transação: se falhar a meio, não fica meio plano semeado nem a marca gravada.
+    try {
+      const semeado = await client.query("SELECT 1 FROM configuracoes WHERE chave = 'alimentacao_semeado'");
+      if (semeado.rows.length === 0) {
+        await client.query('BEGIN');
+        let id = Date.now();
+        for (const [hora, nome, oferecer, notas] of PLANO_ALIMENTAR_INICIAL) {
+          await client.query(
+            'INSERT INTO plano_alimentar (id, hora, nome, oferecer, notas) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING',
+            [id++, hora, nome, oferecer, notas]
+          );
+        }
         await client.query(
-          'INSERT INTO plano_alimentar (id, hora, nome, oferecer, notas) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING',
-          [id++, hora, nome, oferecer, notas]
+          "INSERT INTO configuracoes (chave, valor) VALUES ('alimentacao_fase', $1) ON CONFLICT (chave) DO NOTHING",
+          ['1.º passo – sopa de legumes']
         );
+        await client.query("INSERT INTO configuracoes (chave, valor) VALUES ('alimentacao_semeado', '1') ON CONFLICT (chave) DO NOTHING");
+        await client.query('COMMIT');
       }
-      await client.query(
-        "INSERT INTO configuracoes (chave, valor) VALUES ('alimentacao_fase', $1) ON CONFLICT (chave) DO NOTHING",
-        ['1.º passo – sopa de legumes']
-      );
-      await client.query("INSERT INTO configuracoes (chave, valor) VALUES ('alimentacao_semeado', '1')");
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => {});
+      console.warn('Não foi possível semear o plano alimentar (tenta outra vez no próximo arranque):', err.message);
     }
 
     client.release();

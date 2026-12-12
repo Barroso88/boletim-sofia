@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { proximaRefeicao, ordenarPlano, agoraEmLisboa } from '../src/services/alimentacao.js';
+import { proximaRefeicao, ordenarPlano, agoraEmLisboa, semHoraValida } from '../src/services/alimentacao.js';
 
 const plano = [
   { id: 3, hora: '16:00', nome: 'Lanche' },
@@ -55,4 +55,16 @@ test('ordenarPlano ordena por hora', () => {
 
 test('agoraEmLisboa devolve uma data válida', () => {
   assert.ok(!Number.isNaN(agoraEmLisboa().getTime()));
+});
+
+test('agoraEmLisboa dá a hora de Lisboa no verão e no inverno', () => {
+  assert.equal(agoraEmLisboa(new Date('2026-07-01T12:00:00Z')).getHours(), 13);
+  assert.equal(agoraEmLisboa(new Date('2026-12-01T12:00:00Z')).getHours(), 12);
+  assert.equal(agoraEmLisboa(new Date('2026-12-01T23:30:00Z')).getMinutes(), 30);
+});
+
+test('semHoraValida devolve as refeições que o plano não consegue ordenar', () => {
+  const lixo = [{ id: 9, hora: 'abc' }, { id: 8, hora: null }, { id: 7, hora: '8:30' }];
+  assert.deepEqual(semHoraValida([...plano, ...lixo]).map((r) => r.id), [9, 8, 7]);
+  assert.deepEqual(semHoraValida(undefined), []);
 });
