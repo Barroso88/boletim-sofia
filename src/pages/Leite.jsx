@@ -10,7 +10,6 @@ import './Leite.css';
 import biberaoIcon from '../assets/icons/baby-bottle.png';
 import fraldaIcon from '../assets/icons/diaper.png';
 import dormirIcon from '../assets/icons/baby-sleep.png';
-import milkIcon from '../assets/icons/milk.png';
 
 const PRESET_AMOUNTS = [30, 60, 90, 120, 150, 180, 210, 240];
 const DIAPER_TYPES = [
@@ -34,12 +33,6 @@ const Leite = () => {
 
   // Leite State
   const [registosLeite, setRegistosLeite] = useState([]);
-  const [latas, setLatas] = useState([]);
-  const [modalLataAberta, setModalLataAberta] = useState(false);
-  const [nomeLata, setNomeLata] = useState('');
-  const [dataLata, setDataLata] = useState(format(new Date(), 'yyyy-MM-dd'));
-  const [horaLata, setHoraLata] = useState(format(new Date(), 'HH:mm'));
-  const [editandoIdLata, setEditandoIdLata] = useState(null);
   const [dataSelecionada, setDataSelecionada] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [adicionandoLeite, setAdicionandoLeite] = useState(false);
   const [editandoIdLeite, setEditandoIdLeite] = useState(null);
@@ -67,7 +60,6 @@ const Leite = () => {
     api.getLeite().then(data => setRegistosLeite(data));
     api.getFraldas().then(data => setRegistosFraldas(data));
     api.getSonos().then(data => setRegistosSonos(data));
-    api.getLatas().then(data => setLatas(data));
   }, []);
 
   // --- RELATÓRIO CALCULATIONS ---
@@ -321,81 +313,6 @@ const Leite = () => {
       return null;
     }
   };
-  const calcularStockLata = () => {
-    if (latas.length === 0) return null;
-    const lataAtual = latas[0];
-    const capacidade = lataAtual.capacidade_ml || 5580;
-    const tsLata = new Date(`${lataAtual.data_abertura}T${lataAtual.hora_abertura || '00:00'}:00`).getTime();
-    
-    const milkSince = registosLeite.filter(r => r.id >= tsLata);
-    const consumido = milkSince.reduce((sum, r) => sum + r.quantidade_ml, 0);
-    const restante = Math.max(0, capacidade - consumido);
-    const percent = Math.min(100, Math.max(0, (restante / capacidade) * 100));
-
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-    const timestamp7Days = sevenDaysAgo.getTime();
-    const milk7Days = registosLeite.filter(r => r.id >= timestamp7Days);
-    const total7Days = milk7Days.reduce((sum, r) => sum + r.quantidade_ml, 0);
-    
-    // avoid divide by zero if not enough data, assume avg 800ml/day
-    const mediaDiaria = total7Days > 0 ? (total7Days / 7) : 800; 
-    
-    const percentConsumido = Math.min(100, Math.max(0, (consumido / capacidade) * 100));
-    const diasRestantes = Math.round(restante / mediaDiaria);
-
-    return {
-      lata: lataAtual,
-      consumido,
-      capacidade,
-      restante,
-      percent,
-      percentConsumido,
-      diasRestantes
-    };
-  };
-
-  const salvarLata = () => {
-    const id = new Date(`${dataLata}T${horaLata}:00`).getTime();
-    if (editandoIdLata) {
-      const original = latas.find(l => l.id === editandoIdLata);
-      if (!original) return;
-      const novaLata = { ...original, nome_formula: nomeLata, data_abertura: dataLata, hora_abertura: horaLata, id };
-      api.editLata(editandoIdLata, novaLata).then(() => {
-        setLatas(latas.map(l => l.id === editandoIdLata ? novaLata : l));
-        fecharModalLata();
-      });
-    } else {
-      const novaLata = {
-        id,
-        data_abertura: dataLata,
-        hora_abertura: horaLata,
-        capacidade_ml: 5580,
-        nome_formula: nomeLata
-      };
-      api.addLata(novaLata).then(() => {
-        setLatas([novaLata, ...latas]);
-        fecharModalLata();
-      });
-    }
-  };
-
-  const abrirEdicaoLata = (lata) => {
-    setEditandoIdLata(lata.id);
-    setNomeLata(lata.nome_formula || '');
-    setDataLata(lata.data_abertura || format(new Date(), 'yyyy-MM-dd'));
-    setHoraLata(lata.hora_abertura || format(new Date(), 'HH:mm'));
-    setModalLataAberta(true);
-  };
-
-  const fecharModalLata = () => {
-    setModalLataAberta(false); 
-    setEditandoIdLata(null); 
-    setNomeLata('');
-    setDataLata(format(new Date(), 'yyyy-MM-dd'));
-    setHoraLata(format(new Date(), 'HH:mm'));
-  };
-
   const abrirEdicaoLeite = (reg) => {
     setEditandoIdLeite(reg.id);
     setNovaHoraLeite(reg.hora);
@@ -529,9 +446,6 @@ const Leite = () => {
     } else if (type === 'sono') {
       setRegistosSonos(prev => prev.filter(s => s.id !== id));
       api.deleteSono(id);
-    } else if (type === 'lata') {
-      setLatas(prev => prev.filter(l => l.id !== id));
-      api.deleteLata(id);
     }
     setConfirmarDelete(null);
   };
@@ -914,87 +828,6 @@ const Leite = () => {
               ))
             )}
           </div>
-
-          {/* Stock de Leite Card (Despensa) */}
-          {(() => {
-            const stock = calcularStockLata();
-            if (!stock) {
-              return (
-                <div className="leite-hero-card" style={{ marginBottom: '1rem', marginTop: '1.5rem', background: 'var(--color-surface)' }}>
-                  <div className="hero-title-group" style={{ marginBottom: '1rem' }}>
-                    <div className="icon-badge-glow" style={{ background: 'var(--color-secondary)' }}>
-                      <img src={milkIcon} alt="Lata" style={{ width: '22px', height: '22px', objectFit: 'contain' }} />
-                    </div>
-                    <div>
-                      <h3 style={{ fontSize: '1.15rem', fontWeight: '800', margin: '0 0 0.1rem 0', color: 'var(--color-text)' }}>Despensa de Leite</h3>
-                      <p className="hero-day-subtitle">Nenhuma lata aberta de momento</p>
-                    </div>
-                  </div>
-                  <button className="btn-primary w-100" onClick={() => setModalLataAberta(true)}>
-                    <Plus size={18} /> Registar Lata Aberta
-                  </button>
-                </div>
-              );
-            }
-            
-            return (
-              <div className="leite-hero-card" style={{ marginBottom: '1rem', marginTop: '1.5rem', borderLeft: '4px solid var(--color-primary)' }}>
-                <div className="hero-title-group" style={{ marginBottom: '1rem', justifyContent: 'space-between', display: 'flex' }}>
-                  <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                    <div className="icon-badge-glow" style={{ background: 'var(--color-primary)' }}>
-                      <img src={milkIcon} alt="Lata" style={{ width: '22px', height: '22px', objectFit: 'contain' }} />
-                    </div>
-                    <div>
-                      <h3 style={{ fontSize: '1.2rem', fontWeight: '800', margin: '0 0 0.2rem 0', color: 'var(--color-text)' }}>{stock.lata.nome_formula || 'Lata de Leite'}</h3>
-                      <p className="hero-day-subtitle">Aberta a {stock.lata.data_abertura} {stock.lata.hora_abertura ? `às ${stock.lata.hora_abertura}` : ''}</p>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <button className="btn-icon text-secondary" onClick={() => abrirEdicaoLata(stock.lata)} title="Editar lata" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '50%' }}>
-                      <Pencil size={14} />
-                    </button>
-                    <button className="btn-icon" onClick={() => setConfirmarDelete({ id: stock.lata.id, type: 'lata' })} title="Apagar lata" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '50%', color: '#ef4444' }}>
-                      <Trash2 size={14} />
-                    </button>
-                    <button className="btn-icon" onClick={() => setModalLataAberta(true)} title="Abrir nova lata" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '50%' }}>
-                      <Plus size={16} />
-                    </button>
-                  </div>
-                </div>
-                
-                <div style={{ marginBottom: '0.5rem', display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
-                  <span style={{ fontWeight: '500' }}>{stock.consumido} ml consumidos</span>
-                  <span className="text-secondary">{stock.capacidade} ml</span>
-                </div>
-                
-                <div style={{ 
-                  width: '100%', 
-                  height: '14px', 
-                  background: 'rgba(0,0,0,0.06)', 
-                  borderRadius: '12px', 
-                  overflow: 'hidden', 
-                  marginBottom: '0.85rem',
-                  boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.1)'
-                }}>
-                  <div style={{ 
-                    height: '100%', 
-                    width: `${stock.percentConsumido}%`, 
-                    background: stock.percentConsumido > 90 ? 'linear-gradient(90deg, #ef4444, #f87171)' : 
-                                stock.percentConsumido > 75 ? 'linear-gradient(90deg, #f59e0b, #fbbf24)' : 
-                                'linear-gradient(90deg, var(--color-primary), #fb7185)',
-                    transition: 'width 0.8s cubic-bezier(0.4, 0, 0.2, 1)',
-                    borderRadius: '12px',
-                    boxShadow: '0 1px 3px rgba(0,0,0,0.15)'
-                  }}></div>
-                </div>
-                
-                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-light)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                  <TrendingUp size={14} />
-                  <span>Previsão: restam cerca de <strong>{stock.diasRestantes} dias</strong></span>
-                </div>
-              </div>
-            );
-          })()}
 
           <div style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <button
@@ -1478,7 +1311,7 @@ const Leite = () => {
             </div>
             <div>
               <h3 style={{ margin: '0 0 0.35rem', fontSize: '1.15rem', fontWeight: 800 }}>
-                Remover {confirmarDelete.type === 'leite' ? 'Registo de Leite' : confirmarDelete.type === 'fralda' ? 'Registo de Fralda' : confirmarDelete.type === 'lata' ? 'Lata de Leite' : 'Registo de Sono'}?
+                Remover {confirmarDelete.type === 'leite' ? 'Registo de Leite' : confirmarDelete.type === 'fralda' ? 'Registo de Fralda' : 'Registo de Sono'}?
               </h3>
               <p style={{ color: 'var(--color-text-light)', fontSize: '0.86rem', margin: 0 }}>
                 Este registo será apagado permanentemente.
@@ -1818,56 +1651,6 @@ const Leite = () => {
           document.body
         );
       })()}
-
-      {/* Modal Nova Lata de Leite */}
-      {modalLataAberta && createPortal(
-        <div className="modal-overlay" onClick={fecharModalLata}>
-          <div className="modal-card" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2 className="modal-title">{editandoIdLata ? 'Editar Lata' : 'Abrir Nova Lata'}</h2>
-              <button className="btn-action-close" onClick={fecharModalLata}>
-                <X size={20} />
-              </button>
-            </div>
-            <div className="modal-body form-grid">
-              <div className="form-group">
-                <label>Fórmula (Opcional)</label>
-                <input
-                  type="text"
-                  placeholder="Ex: Aptamil Profutura"
-                  className="input-field"
-                  value={nomeLata}
-                  onChange={(e) => setNomeLata(e.target.value)}
-                />
-              </div>
-              <div className="form-group" style={{ display: 'flex', gap: '1rem' }}>
-                <div style={{ flex: 1 }}>
-                  <label>Data de Abertura</label>
-                  <input
-                    type="date"
-                    className="input-field"
-                    value={dataLata}
-                    onChange={(e) => setDataLata(e.target.value)}
-                  />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <label>Hora</label>
-                  <input
-                    type="time"
-                    className="input-field"
-                    value={horaLata}
-                    onChange={(e) => setHoraLata(e.target.value)}
-                  />
-                </div>
-              </div>
-              <button className="btn-primary" onClick={salvarLata} style={{ marginTop: '0.5rem' }}>
-                {editandoIdLata ? 'Guardar Alterações' : 'Registar Abertura'}
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
     </div>
   );
 };
