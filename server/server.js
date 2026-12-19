@@ -15,6 +15,7 @@ const PORT = process.env.PORT || 80;
 
 app.use(cors());
 app.use(express.json());
+app.use(historicoMiddleware);
 
 // Serve uploads folder statically
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
@@ -227,6 +228,19 @@ async function setupTables() {
       ALTER TABLE fraldas ADD COLUMN IF NOT EXISTS quem TEXT;
       ALTER TABLE sonos ADD COLUMN IF NOT EXISTS quem TEXT;
       ALTER TABLE banhos ADD COLUMN IF NOT EXISTS quem TEXT;
+
+      -- Histórico do que foi registado, corrigido ou apagado, e de onde veio (app, voz, Home Assistant)
+      CREATE TABLE IF NOT EXISTS historico_registos (
+        id BIGSERIAL PRIMARY KEY,
+        criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        tipo TEXT NOT NULL,
+        acao TEXT NOT NULL,
+        origem TEXT,
+        frase TEXT,
+        detalhe TEXT,
+        quem TEXT
+      );
+      CREATE INDEX IF NOT EXISTS historico_registos_criado_em_idx ON historico_registos (criado_em DESC);
 
       CREATE TABLE IF NOT EXISTS perfil (
         id INT PRIMARY KEY DEFAULT 1,
@@ -704,6 +718,88 @@ function getNowLisbon() {
   const hora = now.toLocaleTimeString('pt-PT', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hour12: false });
   return { data, hora };
 }
+
+// --- HISTÓRICO DE REGISTOS ---
+// Cada gravação, correção ou apagamento (feito na app, por voz ou pelo Home Assistant) deixa uma linha,
+// para se ver depois o que foi feito e o que foi ouvido. Nunca faz falhar o pedido original.
+// [tipo, ação, métodos ('*' = qualquer), caminho]
+const REGRAS_HISTORICO = [
+  ['Mamada', 'corrigir', ['*'], /^\/api\/webhook\/leite\/corrigir$/],
+  ['Mamada', 'corrigir', ['POST'], /^\/api\/leite\/corrigir-ultima$/],
+  ['Mamada', 'apagar', ['*'], /^\/api\/webhook\/leite\/apagar$/],
+  ['Mamada', 'apagar', ['POST'], /^\/api\/leite\/apagar-ultima$/],
+  ['Mamada', 'apagar', ['DELETE'], /^\/api\/leite\/[^/]+$/],
+  ['Mamada', 'registar', ['*'], /^\/api\/webhook\/leite$/],
+  ['Mamada', 'registar', ['POST'], /^\/api\/leite$/],
+  ['Mamada', 'registar', ['GET'], /^\/api\/leite\/registar$/],
+  ['Fralda', 'corrigir', ['POST'], /^\/api\/fraldas\/corrigir-ultima$/],
+  ['Fralda', 'apagar', ['POST'], /^\/api\/fraldas\/apagar-ultima$/],
+  ['Fralda', 'apagar', ['DELETE'], /^\/api\/fraldas\/[^/]+$/],
+  ['Fralda', 'registar', ['*'], /^\/api\/webhook\/fraldas$/],
+  ['Fralda', 'registar', ['POST'], /^\/api\/fraldas$/],
+  ['Fralda', 'registar', ['GET'], /^\/api\/fraldas\/registar$/],
+  ['Banho', 'apagar', ['DELETE'], /^\/api\/banhos\/[^/]+$/],
+  ['Banho', 'registar', ['*'], /^\/api\/webhook\/banhos$/],
+  ['Banho', 'registar', ['POST'], /^\/api\/banhos$/],
+  ['Banho', 'registar', ['GET'], /^\/api\/banhos\/registar$/],
+  ['Sono', 'dormir', ['*'], /^\/api\/webhook\/sono\/dormir$/],
+  ['Sono', 'dormir', ['POST', 'GET'], /^\/api\/sonos\/dormir$/],
+  ['Sono', 'acordou', ['*'], /^\/api\/webhook\/sono\/acordou$/],
+  ['Sono', 'acordou', ['POST', 'GET'], /^\/api\/sonos\/acordou$/],
+  ['Sono', 'apagar', ['DELETE'], /^\/api\/sonos\/[^/]+$/],
+  ['Sono', 'registar', ['POST'], /^\/api\/sonos$/],
+];
+
+function historicoMiddleware(req, res, next) {
+  const regra = REGRAS_HISTORICO.find(([, , metodos, re]) => (metodos.includes('*') || metodos.includes(req.method)) && re.test(req.path));
+  if (!regra) return next();
+  const [tipo, acao] = regra;
+  let corpo = null;
+  const jsonOriginal = res.json.bind(res);
+  res.json = (dados) => {
+    corpo = dados;
+    return jsonOriginal(dados);
+  };
+  res.on('finish', () => {
+    if (res.statusCode >= 400 || !pool || !isDbConnected) return;
+    // "já estava a dormir" e "não havia sono em curso" não alteram nada
+    if (corpo && (corpo.success === false || corpo.already_sleeping)) return;
+    gravarHistorico(req, tipo, acao, corpo).catch((err) => console.warn('Histórico não gravado:', err.message));
+  });
+  next();
+}
+
+async function gravarHistorico(req, tipo, acao, corpo) {
+  const b = req.body || {};
+  const q = req.query || {};
+  const agente = String(req.get('user-agent') || '');
+  // A origem pode vir explícita (?origem=voz); senão, o Home Assistant reconhece-se pelo agente HTTP, o resto é a app
+  const origem = String(b.origem || q.origem || (/aiohttp|home-?assistant/i.test(agente) ? 'Home Assistant' : 'App')).trim().slice(0, 40);
+  const frase = String(b.frase_ouvida || q.frase_ouvida || '').trim().slice(0, 300) || null;
+  const d = corpo || {};
+  let detalhe = d.mensagem || d.frase || null;
+  if (!detalhe) {
+    const partes = [];
+    if (d.quantidade_ml) partes.push(`${d.quantidade_ml} ml`);
+    if (d.tipo) partes.push(d.tipo);
+    if (d.hora) partes.push(`às ${d.hora}`);
+    detalhe = partes.length ? partes.join(' ') : (req.method === 'DELETE' ? `registo ${req.path.split('/').pop()}` : null);
+  }
+  await pool.query(
+    'INSERT INTO historico_registos (tipo, acao, origem, frase, detalhe, quem) VALUES ($1, $2, $3, $4, $5, $6)',
+    [tipo, acao, origem, frase, detalhe ? String(detalhe).slice(0, 300) : null, lerQuem(req)]
+  );
+}
+
+app.get('/api/historico-registos', async (req, res) => {
+  const limite = Math.min(Math.max(parseInt(req.query.limite, 10) || 200, 1), 500);
+  try {
+    const result = await pool.query('SELECT id, criado_em, tipo, acao, origem, frase, detalhe, quem FROM historico_registos ORDER BY criado_em DESC, id DESC LIMIT $1', [limite]);
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 // --- LEITE ---
 app.get('/api/leite', async (req, res) => {

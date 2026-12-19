@@ -776,5 +776,12 @@ export const api = {
       console.error('Falha ao contactar o proxy HA:', err);
       return false;
     }
+  },
+
+  // --- HISTÓRICO DE REGISTOS ---
+  // Devolve null se o servidor não responder (o histórico só existe no servidor)
+  async getHistoricoRegistos(limite = 200) {
+    const lista = await fetchWithFallback(`${API_BASE}/historico-registos?limite=${limite}`);
+    return Array.isArray(lista) ? lista : null;
   }
 };
