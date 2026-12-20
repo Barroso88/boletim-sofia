@@ -728,3 +728,10 @@
     font-size: 0.82rem;
   }
 }
+
+/* no novo Início, em telemóvel e tablet, o cabeçalho é o da própria página */
+@media (max-width: 1024px) {
+  .navbar.navbar-escondida.glass-card {
+    display: none;
+  }
+}

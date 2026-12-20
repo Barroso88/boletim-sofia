@@ -6,6 +6,7 @@ import { isNatalAtivo, getNeve, NATAL_CABECALHO } from '../services/natal';
 import { preCarregar } from '../services/paginas';
 import NatalBow from './NatalBow';
 import NatalSnow from './NatalSnow';
+import { getDesenhoInicio } from '../services/desenho';
 import { carregarFonteCabecalho } from '../services/fontes';
 import './Layout.css';
 
@@ -67,6 +68,9 @@ const Layout = ({ children }) => {
     };
   }, []);
 
+  // No novo Início o cabeçalho faz parte da própria página (no computador a barra continua, para navegar)
+  const inicioNovo = location.pathname === '/' && getDesenhoInicio() === 'novo';
+
   const handleRefresh = () => {
     setIsRefreshing(true);
     setTimeout(() => {
@@ -92,7 +96,7 @@ const Layout = ({ children }) => {
       <VitaminaModal />
       {natal && neve !== 'desligada' && <NatalSnow key={neve} tipo={neve} />}
       <nav
-        className={`navbar glass-card theme-neon${natal ? ' navbar-natal' : ''}`}
+        className={`navbar glass-card theme-neon${natal ? ' navbar-natal' : ''}${inicioNovo ? ' navbar-escondida' : ''}`}
         style={{
           '--header-pattern': `url('${natal ? NATAL_CABECALHO : headerPattern}')`,
           ...(natal ? { '--header-pattern-size': 'cover' } : {})
