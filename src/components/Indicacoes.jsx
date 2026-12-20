@@ -1,5 +1,7 @@
 import { Armchair, GlassWater, CandyOff, Ban, Hand, HeartHandshake, Eye, Clock, Smile, Phone } from 'lucide-react';
 import '../pages/Alimentacao.css';
+import { useNovo } from './novo/useNovo';
+import { Lista, Item } from './novo/Pecas';
 
 // Mensagens a reter (folheto da USF Cruzeiro, 2026)
 const INDICACOES = [
@@ -15,7 +17,27 @@ const INDICACOES = [
 ];
 
 // Separador "Indicações" da página Alimentação
-const Indicacoes = () => (
+const Indicacoes = () => {
+  const novo = useNovo();
+  const rodape = (
+    <p className="alimento-dica">
+      <Phone size={13} style={{ verticalAlign: '-2px' }} /> USF Cruzeiro (ULS Loures-Odivelas) · 210 529 500 · usf.cruzeiro@ulslod.min-saude.pt
+      <br />Elaborado por Equipa de Enfermagem e Nutricionista USF Cruzeiro (2026).
+    </p>
+  );
+
+  if (novo) {
+    return (
+      <>
+        <Lista>
+          {INDICACOES.map(({ texto }, i) => <Item key={texto} selo={i + 1} detalhe={texto} />)}
+        </Lista>
+        {rodape}
+      </>
+    );
+  }
+
+  return (
   <>
     <div className="indicacoes-lista">
       {INDICACOES.map(({ Icone, cor, texto }) => (
@@ -25,11 +47,9 @@ const Indicacoes = () => (
         </div>
       ))}
     </div>
-    <p className="alimento-dica">
-      <Phone size={13} style={{ verticalAlign: '-2px' }} /> USF Cruzeiro (ULS Loures-Odivelas) · 210 529 500 · usf.cruzeiro@ulslod.min-saude.pt
-      <br />Elaborado por Equipa de Enfermagem e Nutricionista USF Cruzeiro (2026).
-    </p>
+    {rodape}
   </>
-);
+  );
+};
 
 export default Indicacoes;

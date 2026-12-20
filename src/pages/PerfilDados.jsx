@@ -2,6 +2,10 @@ import { useState, useEffect } from 'react';
 import { Save, UserCircle, Calendar, MapPin, Users, Hash, Droplet, FileText, Edit3, Map } from 'lucide-react';
 import { api } from '../services/api';
 import './Perfil.css';
+import { format, parseISO } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { useNovo } from '../components/novo/useNovo';
+import { Seccao, Botao } from '../components/novo/Pecas';
 
 const PerfilDados = () => {
   const [perfil, setPerfil] = useState({
@@ -19,6 +23,7 @@ const PerfilDados = () => {
     grupo_sanguineo: '',
     notas: ''
   });
+  const novo = useNovo();
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
@@ -104,6 +109,47 @@ const PerfilDados = () => {
       </div>
     );
   };
+
+  if (novo && !isEditing) {
+    const data = (v) => (v ? format(parseISO(String(v).slice(0, 10)), "d 'de' MMMM 'de' yyyy", { locale: ptBR }) : '');
+    const campo = (Icone, rotulo, valor) => (
+      <div className="m-campo" key={rotulo}>
+        <span><Icone size={18} /></span>
+        <div><small>{rotulo}</small><b>{valor || 'Não preenchido'}</b></div>
+      </div>
+    );
+    const grupo = (titulo, campos) => (
+      <>
+        <Seccao titulo={titulo} />
+        <div className="m-pc m-campos">{campos}</div>
+      </>
+    );
+    return (
+      <>
+        {saveMessage && <div className={`save-message ${saveMessage.includes('Erro') ? 'error' : 'success'}`}>{saveMessage}</div>}
+        {grupo('Nascimento', [
+          campo(UserCircle, 'Nome completo', perfil.nome_completo),
+          campo(Calendar, 'Data de nascimento', data(perfil.data_nascimento)),
+          campo(Calendar, 'Data provável de parto', data(perfil.data_provavel_parto)),
+          campo(MapPin, 'Local de nascimento', perfil.local_nascimento),
+        ])}
+        {grupo('Família e morada', [
+          campo(Users, 'Mãe', perfil.nome_mae),
+          campo(Users, 'Pai', perfil.nome_pai),
+          campo(MapPin, 'Morada', perfil.morada),
+          campo(Map, 'Código postal', perfil.codigo_postal),
+          campo(MapPin, 'Cidade', perfil.cidade),
+        ])}
+        {grupo('À nascença e notas', [
+          campo(Hash, 'Peso à nascença', perfil.peso_nascimento),
+          campo(Hash, 'Altura à nascença', perfil.altura_nascimento),
+          campo(Droplet, 'Grupo sanguíneo', perfil.grupo_sanguineo),
+          campo(FileText, 'Notas', perfil.notas),
+        ])}
+        <div className="m-espaco"><Botao icone={Edit3} onClick={toggleEdit}>Editar perfil</Botao></div>
+      </>
+    );
+  }
 
   return (
     <div className="page-container perfil-page">

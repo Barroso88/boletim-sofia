@@ -3,6 +3,14 @@ import { Scale, Ruler, Syringe } from 'lucide-react';
 import Peso from './Peso';
 import Vacinas from './Vacinas';
 import './Peso.css';
+import { useNovo } from '../components/novo/useNovo';
+import { Titulo, Separadores } from '../components/novo/Pecas';
+
+const TITULOS = {
+  peso: ['Peso', 'Como a Sofia tem crescido'],
+  altura: ['Altura', 'Centímetro a centímetro'],
+  vacinas: ['Vacinas', 'Programa Nacional de Vacinação'],
+};
 
 const SEPARADORES = ['peso', 'altura', 'vacinas'];
 const CHAVE = 'saude_active_tab';
@@ -17,6 +25,21 @@ const Saude = () => {
   useEffect(() => {
     sessionStorage.setItem(CHAVE, subTab);
   }, [subTab]);
+
+  const novo = useNovo();
+  const pagina = subTab === 'vacinas' ? <Vacinas /> : <Peso subTab={subTab} />;
+
+  if (novo) {
+    return (
+      <>
+        <div className="m-topo">
+          <Titulo titulo={TITULOS[subTab][0]} sub={TITULOS[subTab][1]} />
+          <Separadores lista={[['peso', 'Peso', Scale], ['altura', 'Altura', Ruler], ['vacinas', 'Vacinas', Syringe]]} atual={subTab} onMudar={setSubTab} />
+        </div>
+        {pagina}
+      </>
+    );
+  }
 
   return (
     <>
@@ -36,7 +59,7 @@ const Saude = () => {
           </button>
         </div>
       </div>
-      {subTab === 'vacinas' ? <Vacinas /> : <Peso subTab={subTab} />}
+      {pagina}
     </>
   );
 };

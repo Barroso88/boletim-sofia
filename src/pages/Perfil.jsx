@@ -4,6 +4,8 @@ import PerfilDados from './PerfilDados';
 import Documentos from './Documentos';
 import HistoricoRegistos from './HistoricoRegistos';
 import './Peso.css';
+import { useNovo } from '../components/novo/useNovo';
+import { Titulo, Separadores } from '../components/novo/Pecas';
 
 const SEPARADORES = ['dados', 'documentos', 'historico'];
 const CHAVE = 'perfil_active_tab';
@@ -15,9 +17,24 @@ const Perfil = () => {
     return SEPARADORES.includes(guardado) ? guardado : 'dados';
   });
 
+  const novo = useNovo();
+
   useEffect(() => {
     sessionStorage.setItem(CHAVE, subTab);
   }, [subTab]);
+
+  const pagina = subTab === 'documentos' ? <Documentos /> : subTab === 'historico' ? <HistoricoRegistos /> : <PerfilDados />;
+
+  if (novo) {
+    return (
+      <div className="m-pagina">
+        <Titulo titulo="Perfil da Sofia" sub="Dados, documentos e histórico" />
+        <Separadores atual={subTab} onMudar={setSubTab}
+          lista={[['dados', 'Perfil', UserCircle], ['documentos', 'Documentos', FileText], ['historico', 'Histórico', History]]} />
+        {pagina}
+      </div>
+    );
+  }
 
   return (
     <>
@@ -37,7 +54,7 @@ const Perfil = () => {
           </button>
         </div>
       </div>
-      {subTab === 'documentos' ? <Documentos /> : subTab === 'historico' ? <HistoricoRegistos /> : <PerfilDados />}
+      {pagina}
     </>
   );
 };

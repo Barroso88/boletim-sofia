@@ -5,6 +5,8 @@ import { Syringe, CheckCircle, Circle, ShieldCheck, Clock, Calendar, Sparkles, P
 import { api } from '../services/api';
 import { defaultVacinas } from '../data/defaultVacinas';
 import './Vacinas.css';
+import { useNovo } from '../components/novo/useNovo';
+import { Seccao, Botao, Lista, Item } from '../components/novo/Pecas';
 
 const normalizeVaccineName = (nome) => {
   const n = (nome || '').toLowerCase().trim();
@@ -38,6 +40,8 @@ const Vacinas = () => {
   const [formDataRecomendada, setFormDataRecomendada] = useState('');
   const [formDataAdministrada, setFormDataAdministrada] = useState('');
   const [formTomada, setFormTomada] = useState(false);
+
+  const novo = useNovo();
 
   useEffect(() => {
     api.getVacinas(defaultVacinas).then(loadedData => {
@@ -195,6 +199,269 @@ const Vacinas = () => {
   const totalCount = vacinas.length;
   const takenCount = administradas.length;
   const percent = totalCount > 0 ? Math.round((takenCount / totalCount) * 100) : 0;
+
+  const janelas = [
+    editandoVacina && createPortal(
+        <div className="modal-overlay" onClick={() => setEditandoVacina(null)}>
+          <div className="modal-card" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-title-group">
+                <div className="modal-icon-badge">
+                  <Pencil size={22} />
+                </div>
+                <div>
+                  <h3 className="modal-title">Editar Vacina</h3>
+                  <p className="modal-subtitle">Atualize os detalhes desta inoculação</p>
+                </div>
+              </div>
+              <button className="btn-icon" onClick={() => setEditandoVacina(null)}>
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={guardarEdicaoVacina} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <div className="input-group">
+                <label className="input-label">Nome da Vacina</label>
+                <input
+                  type="text"
+                  className="input-field"
+                  value={formNome}
+                  onChange={e => setFormNome(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }} className="form-grid-2col">
+                <div className="input-group">
+                  <label className="input-label">Grupo / Idade</label>
+                  <input
+                    type="text"
+                    className="input-field"
+                    value={formGrupo}
+                    onChange={e => setFormGrupo(e.target.value)}
+                    placeholder="Ex: 2 Meses"
+                  />
+                </div>
+                <div className="input-group">
+                  <label className="input-label">Data Recomendada</label>
+                  <input
+                    type="text"
+                    className="input-field"
+                    value={formDataRecomendada}
+                    onChange={e => setFormDataRecomendada(e.target.value)}
+                    placeholder="Ex: 13/09/2026"
+                  />
+                </div>
+              </div>
+
+              <div className="input-group">
+                <label className="input-label">Estado de Administração</label>
+                <select
+                  className="input-field"
+                  value={formTomada ? 'true' : 'false'}
+                  onChange={e => setFormTomada(e.target.value === 'true')}
+                >
+                  <option value="true">✓ Administrada (Tomada)</option>
+                  <option value="false">⏳ Por Tomar (Pendente)</option>
+                </select>
+              </div>
+
+              {formTomada && (
+                <div className="input-group">
+                  <label className="input-label">Data de Administração</label>
+                  <input
+                    type="text"
+                    className="input-field"
+                    value={formDataAdministrada}
+                    onChange={e => setFormDataAdministrada(e.target.value)}
+                    placeholder="Ex: 14/07/2026"
+                  />
+                </div>
+              )}
+
+              <div className="form-actions">
+                <button type="button" className="btn-outline" onClick={() => setEditandoVacina(null)}>
+                  Cancelar
+                </button>
+                <button type="submit" className="btn-primary">
+                  Guardar Alterações
+                </button>
+              </div>
+              {novo && (
+                  <button type="button" className="m-mole" onClick={() => { setConfirmarDelete(editandoVacina.id); setEditandoVacina(null); }}>
+                    <Trash2 size={17} /> Apagar esta vacina
+                  </button>
+                )}
+              </form>
+          </div>
+        </div>,
+        document.body
+      ),
+    adicionandoVacina && createPortal(
+        <div className="modal-overlay" onClick={() => setAdicionandoVacina(false)}>
+          <div className="modal-card" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-title-group">
+                <div className="modal-icon-badge">
+                  <Plus size={22} />
+                </div>
+                <div>
+                  <h3 className="modal-title">Nova Vacina</h3>
+                  <p className="modal-subtitle">Adicione uma vacina personalizada ao plano</p>
+                </div>
+              </div>
+              <button className="btn-icon" onClick={() => setAdicionandoVacina(false)}>
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={adicionarNovaVacina} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <div className="input-group">
+                <label className="input-label">Nome da Vacina</label>
+                <input
+                  type="text"
+                  className="input-field"
+                  value={formNome}
+                  onChange={e => setFormNome(e.target.value)}
+                  placeholder="Ex: Bexsero (Dose Extra) / Gripe"
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }} className="form-grid-2col">
+                <div className="input-group">
+                  <label className="input-label">Grupo / Idade</label>
+                  <input
+                    type="text"
+                    className="input-field"
+                    value={formGrupo}
+                    onChange={e => setFormGrupo(e.target.value)}
+                    placeholder="Ex: Outras / Extra"
+                  />
+                </div>
+                <div className="input-group">
+                  <label className="input-label">Data Recomendada</label>
+                  <input
+                    type="text"
+                    className="input-field"
+                    value={formDataRecomendada}
+                    onChange={e => setFormDataRecomendada(e.target.value)}
+                    placeholder="Ex: Sob indicação médica"
+                  />
+                </div>
+              </div>
+
+              <div className="form-actions">
+                <button type="button" className="btn-outline" onClick={() => setAdicionandoVacina(false)}>
+                  Cancelar
+                </button>
+                <button type="submit" className="btn-primary">
+                  Adicionar Vacina
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>,
+        document.body
+      ),
+    confirmarDelete && createPortal(
+        <div className="modal-overlay" onClick={() => setConfirmarDelete(null)}>
+          <div className="modal-card" style={{ maxWidth: '400px', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
+            <div style={{ width: '52px', height: '52px', borderRadius: '16px', background: 'rgba(239,68,68,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.5rem' }}>
+              <AlertTriangle size={26} color="#ef4444" />
+            </div>
+            <div>
+              <h3 style={{ margin: '0 0 0.35rem', fontSize: '1.15rem', fontWeight: 800 }}>Remover Vacina?</h3>
+              <p style={{ color: 'var(--color-text-light)', fontSize: '0.86rem', margin: 0 }}>
+                Esta vacina será removida do boletim da Sofia.
+              </p>
+            </div>
+            <div className="form-actions" style={{ marginTop: '0.5rem' }}>
+              <button className="btn-outline" onClick={() => setConfirmarDelete(null)}>
+                <X size={16} /> Cancelar
+              </button>
+              <button
+                className="btn-primary"
+                style={{ background: '#ef4444', borderColor: '#ef4444', boxShadow: '0 4px 14px rgba(239,68,68,0.35)' }}
+                onClick={removerVacina}
+              >
+                <Trash2 size={16} /> Remover
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      ),
+    confirmarUnmark && createPortal(
+        <div className="modal-overlay" onClick={() => setConfirmarUnmark(null)}>
+          <div className="modal-card" style={{ maxWidth: '400px', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
+            <div style={{ width: '52px', height: '52px', borderRadius: '16px', background: 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.5rem' }}>
+              <AlertTriangle size={26} color="#f59e0b" />
+            </div>
+            <div>
+              <h3 style={{ margin: '0 0 0.35rem', fontSize: '1.15rem', fontWeight: 800 }}>Desfazer Toma?</h3>
+              <p style={{ color: 'var(--color-text-light)', fontSize: '0.86rem', margin: 0 }}>
+                Esta vacina voltará para a lista de vacinas por administrar.
+              </p>
+            </div>
+            <div className="form-actions" style={{ marginTop: '0.5rem' }}>
+              <button className="btn-outline" onClick={() => setConfirmarUnmark(null)}>
+                <X size={16} /> Cancelar
+              </button>
+              <button
+                className="btn-primary"
+                style={{ background: '#f59e0b', borderColor: '#f59e0b', boxShadow: '0 4px 14px rgba(245,158,11,0.35)' }}
+                onClick={unmarkVacina}
+              >
+                <Clock size={16} /> Confirmar
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      ),
+  ];
+
+  if (novo) {
+    const idade = (grupo) => {
+      const m = /^(\d+)\s*(\S+)/.exec(grupo || '');
+      if (m) return [m[1], m[2].toLowerCase()];
+      return grupo === 'Nascimento' ? ['0', 'meses'] : ['★', ''];
+    };
+    const porOrdem = (a, b) => (orderMap[a.grupo] ?? 999) - (orderMap[b.grupo] ?? 999);
+    const linha = (v) => {
+      const [a, b] = idade(v.grupo);
+      return (
+        <Item
+          key={v.id}
+          a={a}
+          b={b}
+          titulo={v.nome}
+          detalhe={v.tomada ? (v.dataAdministrada ? `Dada a ${v.dataAdministrada}` : 'Dada') : v.dataRecomendada}
+          onClick={() => abrirEdicaoVacina(v)}
+          fim={(
+            <button type="button" className={`m-tag${v.tomada ? '' : ' m-espera'}`} onClick={() => toggleTomada(v.id)} aria-label={`${v.tomada ? 'Desmarcar' : 'Marcar como tomada'}: ${v.nome}`}>
+              {v.tomada ? 'Tomada' : 'Por tomar'}
+            </button>
+          )}
+        />
+      );
+    };
+    return (
+      <div className="m-pagina">
+        <Seccao titulo="Próximas" />
+        <Lista>{porTomar.length ? [...porTomar].sort(porOrdem).map(linha) : <Item selo="✓" titulo="Tudo em dia" detalhe="Não há vacinas por tomar" />}</Lista>
+        {administradas.length > 0 && (
+          <>
+            <Seccao titulo="Já tomadas" />
+            <Lista>{[...administradas].sort(porOrdem).reverse().map(linha)}</Lista>
+          </>
+        )}
+        <div className="m-espaco"><Botao onClick={abrirCriacaoVacina}>Adicionar vacina</Botao></div>
+        {janelas}
+      </div>
+    );
+  }
 
   return (
     <div className="page-container page-vacinas">
@@ -361,226 +628,16 @@ const Vacinas = () => {
       </div>
 
       {/* ─── EDIT VACCINE MODAL ─── */}
-      {editandoVacina && createPortal(
-        <div className="modal-overlay" onClick={() => setEditandoVacina(null)}>
-          <div className="modal-card" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title-group">
-                <div className="modal-icon-badge">
-                  <Pencil size={22} />
-                </div>
-                <div>
-                  <h3 className="modal-title">Editar Vacina</h3>
-                  <p className="modal-subtitle">Atualize os detalhes desta inoculação</p>
-                </div>
-              </div>
-              <button className="btn-icon" onClick={() => setEditandoVacina(null)}>
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={guardarEdicaoVacina} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div className="input-group">
-                <label className="input-label">Nome da Vacina</label>
-                <input
-                  type="text"
-                  className="input-field"
-                  value={formNome}
-                  onChange={e => setFormNome(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }} className="form-grid-2col">
-                <div className="input-group">
-                  <label className="input-label">Grupo / Idade</label>
-                  <input
-                    type="text"
-                    className="input-field"
-                    value={formGrupo}
-                    onChange={e => setFormGrupo(e.target.value)}
-                    placeholder="Ex: 2 Meses"
-                  />
-                </div>
-                <div className="input-group">
-                  <label className="input-label">Data Recomendada</label>
-                  <input
-                    type="text"
-                    className="input-field"
-                    value={formDataRecomendada}
-                    onChange={e => setFormDataRecomendada(e.target.value)}
-                    placeholder="Ex: 13/09/2026"
-                  />
-                </div>
-              </div>
-
-              <div className="input-group">
-                <label className="input-label">Estado de Administração</label>
-                <select
-                  className="input-field"
-                  value={formTomada ? 'true' : 'false'}
-                  onChange={e => setFormTomada(e.target.value === 'true')}
-                >
-                  <option value="true">✓ Administrada (Tomada)</option>
-                  <option value="false">⏳ Por Tomar (Pendente)</option>
-                </select>
-              </div>
-
-              {formTomada && (
-                <div className="input-group">
-                  <label className="input-label">Data de Administração</label>
-                  <input
-                    type="text"
-                    className="input-field"
-                    value={formDataAdministrada}
-                    onChange={e => setFormDataAdministrada(e.target.value)}
-                    placeholder="Ex: 14/07/2026"
-                  />
-                </div>
-              )}
-
-              <div className="form-actions">
-                <button type="button" className="btn-outline" onClick={() => setEditandoVacina(null)}>
-                  Cancelar
-                </button>
-                <button type="submit" className="btn-primary">
-                  Guardar Alterações
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>,
-        document.body
-      )}
+      {janelas[0]}
 
       {/* ─── ADD NEW VACCINE MODAL ─── */}
-      {adicionandoVacina && createPortal(
-        <div className="modal-overlay" onClick={() => setAdicionandoVacina(false)}>
-          <div className="modal-card" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title-group">
-                <div className="modal-icon-badge">
-                  <Plus size={22} />
-                </div>
-                <div>
-                  <h3 className="modal-title">Nova Vacina</h3>
-                  <p className="modal-subtitle">Adicione uma vacina personalizada ao plano</p>
-                </div>
-              </div>
-              <button className="btn-icon" onClick={() => setAdicionandoVacina(false)}>
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={adicionarNovaVacina} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div className="input-group">
-                <label className="input-label">Nome da Vacina</label>
-                <input
-                  type="text"
-                  className="input-field"
-                  value={formNome}
-                  onChange={e => setFormNome(e.target.value)}
-                  placeholder="Ex: Bexsero (Dose Extra) / Gripe"
-                  required
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }} className="form-grid-2col">
-                <div className="input-group">
-                  <label className="input-label">Grupo / Idade</label>
-                  <input
-                    type="text"
-                    className="input-field"
-                    value={formGrupo}
-                    onChange={e => setFormGrupo(e.target.value)}
-                    placeholder="Ex: Outras / Extra"
-                  />
-                </div>
-                <div className="input-group">
-                  <label className="input-label">Data Recomendada</label>
-                  <input
-                    type="text"
-                    className="input-field"
-                    value={formDataRecomendada}
-                    onChange={e => setFormDataRecomendada(e.target.value)}
-                    placeholder="Ex: Sob indicação médica"
-                  />
-                </div>
-              </div>
-
-              <div className="form-actions">
-                <button type="button" className="btn-outline" onClick={() => setAdicionandoVacina(false)}>
-                  Cancelar
-                </button>
-                <button type="submit" className="btn-primary">
-                  Adicionar Vacina
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>,
-        document.body
-      )}
+      {janelas[1]}
 
       {/* ─── DELETE CONFIRMATION MODAL ─── */}
-      {confirmarDelete && createPortal(
-        <div className="modal-overlay" onClick={() => setConfirmarDelete(null)}>
-          <div className="modal-card" style={{ maxWidth: '400px', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
-            <div style={{ width: '52px', height: '52px', borderRadius: '16px', background: 'rgba(239,68,68,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.5rem' }}>
-              <AlertTriangle size={26} color="#ef4444" />
-            </div>
-            <div>
-              <h3 style={{ margin: '0 0 0.35rem', fontSize: '1.15rem', fontWeight: 800 }}>Remover Vacina?</h3>
-              <p style={{ color: 'var(--color-text-light)', fontSize: '0.86rem', margin: 0 }}>
-                Esta vacina será removida do boletim da Sofia.
-              </p>
-            </div>
-            <div className="form-actions" style={{ marginTop: '0.5rem' }}>
-              <button className="btn-outline" onClick={() => setConfirmarDelete(null)}>
-                <X size={16} /> Cancelar
-              </button>
-              <button
-                className="btn-primary"
-                style={{ background: '#ef4444', borderColor: '#ef4444', boxShadow: '0 4px 14px rgba(239,68,68,0.35)' }}
-                onClick={removerVacina}
-              >
-                <Trash2 size={16} /> Remover
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
+      {janelas[2]}
 
       {/* ─── UNMARK CONFIRMATION MODAL ─── */}
-      {confirmarUnmark && createPortal(
-        <div className="modal-overlay" onClick={() => setConfirmarUnmark(null)}>
-          <div className="modal-card" style={{ maxWidth: '400px', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
-            <div style={{ width: '52px', height: '52px', borderRadius: '16px', background: 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.5rem' }}>
-              <AlertTriangle size={26} color="#f59e0b" />
-            </div>
-            <div>
-              <h3 style={{ margin: '0 0 0.35rem', fontSize: '1.15rem', fontWeight: 800 }}>Desfazer Toma?</h3>
-              <p style={{ color: 'var(--color-text-light)', fontSize: '0.86rem', margin: 0 }}>
-                Esta vacina voltará para a lista de vacinas por administrar.
-              </p>
-            </div>
-            <div className="form-actions" style={{ marginTop: '0.5rem' }}>
-              <button className="btn-outline" onClick={() => setConfirmarUnmark(null)}>
-                <X size={16} /> Cancelar
-              </button>
-              <button
-                className="btn-primary"
-                style={{ background: '#f59e0b', borderColor: '#f59e0b', boxShadow: '0 4px 14px rgba(245,158,11,0.35)' }}
-                onClick={unmarkVacina}
-              >
-                <Clock size={16} /> Confirmar
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
+      {janelas[3]}
     </div>
   );
 };

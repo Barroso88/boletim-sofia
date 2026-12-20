@@ -7,6 +7,9 @@ import { agoraEmLisboa } from '../services/alimentacao';
 import AlimentoIcone from './AlimentoIcone';
 import '../pages/Leite.css';
 import '../pages/Alimentacao.css';
+import { useNovo } from './novo/useNovo';
+import { Seccao, Botao, Lista, Item } from './novo/Pecas';
+import { trazerParaVista } from './novo/vista';
 
 const ICONES = { a_experimentar: Hourglass, tolerante: Check, intolerante: X };
 const TEXTOS = {
@@ -22,6 +25,7 @@ const TEXTOS = {
 
 // Separador "Legumes" ou "Fruta": o que a Sofia pode comer e se tolera ou não.
 const AlimentosTab = ({ tipo }) => {
+  const novo = useNovo();
   const [alimentos, setAlimentos] = useState([]);
   const [formulario, setFormulario] = useState(null);
   const [aConfirmar, setAConfirmar] = useState(null);
@@ -72,10 +76,8 @@ const AlimentosTab = ({ tipo }) => {
     setFormulario({ id: a ? a.id : null, nome: a ? a.nome : '', grupo: a ? a.grupo || '' : '', notas: a ? a.notas || '' : '' });
   const mudar = (campo) => (e) => setFormulario((f) => ({ ...f, [campo]: e.target.value }));
 
-  return (
-    <>
-      {formulario ? (
-        <form className="add-form-card" onSubmit={guardarFormulario}>
+  const formAdicionar = formulario && (
+    <form className="add-form-card" onSubmit={guardarFormulario}>
           <h3 className="h3" style={{ marginBottom: '1rem' }}>
             {formulario.id ? `Editar ${t.singular}` : `Novo ${t.singular}`}
           </h3>
@@ -110,7 +112,52 @@ const AlimentosTab = ({ tipo }) => {
               Guardar
             </button>
           </div>
-        </form>
+          {novo && formulario?.id && (
+                  <button type="button" className="m-mole" onClick={() => { apagar(formulario.id); setFormulario(null); }}>
+                    <Trash2 size={17} /> Apagar ${formulario.nome}
+                  </button>
+                )}
+              </form>
+  );
+
+  if (novo) {
+    const marcas = { a_experimentar: ' m-espera', tolerante: '', intolerante: ' m-nao' };
+    const seguinte = (estado) => ESTADOS[(ESTADOS.indexOf(estado) + 1) % ESTADOS.length];
+    return (
+      <>
+        <div className="m-espaco">
+          {formulario ? <div ref={trazerParaVista}>{formAdicionar}</div> : <Botao onClick={() => abrir(null)}>{t.acrescentar === 'Acrescentar legume' ? 'Adicionar legume' : 'Adicionar fruta'}</Botao>}
+        </div>
+        <p className="m-dica">{t.dica} Toca na etiqueta para mudar o estado.</p>
+        {grupos.length === 0 && <Lista><Item selo="–" titulo={t.vazio} /></Lista>}
+        {grupos.map(({ grupo, itens }) => (
+          <section key={grupo || 'sem-grupo'}>
+            {grupo && <Seccao titulo={grupo} />}
+            <div className="m-comidas">
+              {itens.map((a) => (
+                <div key={a.id} className="m-pc m-comida">
+                  <button type="button" className="m-comida-abrir" onClick={() => abrir(a)} aria-label={`Editar ${a.nome}`}>
+                    <span className="m-medalhao"><AlimentoIcone nome={a.nome} tipo={tipo} /></span>
+                    <b>{a.nome}</b>
+                    {a.notas && <small>{a.notas}</small>}
+                  </button>
+                  <button type="button" className={`m-tag${marcas[a.estado]}`} onClick={() => escolherEstado(a, seguinte(a.estado))}
+                    aria-label={`${a.nome}: ${ROTULOS_ESTADO[a.estado]}. Mudar estado`}>
+                    {ROTULOS_ESTADO[a.estado]}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {formulario ? (
+        formAdicionar
       ) : (
         <button className="btn-quick-add" onClick={() => abrir(null)}>
           <Plus size={22} />

@@ -4,6 +4,9 @@ import { api } from '../services/api';
 import { ordenarPlano, semHoraValida, proximaRefeicao, agoraEmLisboa, periodoDoDia } from '../services/alimentacao';
 import '../pages/Leite.css';
 import '../pages/Alimentacao.css';
+import { useNovo } from './novo/useNovo';
+import { Botao, Lista, Item } from './novo/Pecas';
+import { trazerParaVista } from './novo/vista';
 
 const ICONES_PERIODO = { manha: Sunrise, meiaManha: Apple, almoco: Soup, lanche: Cookie, jantar: Utensils, noite: Moon, outro: Utensils };
 
@@ -11,6 +14,7 @@ const VAZIA = { id: null, hora: '12:00', nome: '', oferecer: '', notas: '' };
 
 // Separador "Plano alimentar" da página Alimentação
 const PlanoAlimentar = () => {
+  const novo = useNovo();
   const [plano, setPlano] = useState([]);
   const [fase, setFase] = useState('');
   const [aEditarFase, setAEditarFase] = useState(false);
@@ -54,6 +58,81 @@ const PlanoAlimentar = () => {
 
   const mudar = (campo) => (e) => setFormulario((f) => ({ ...f, [campo]: e.target.value }));
 
+  const formAdicionar = formulario && (
+    <form className="add-form-card" onSubmit={guardar}>
+          <h3 className="h3" style={{ marginBottom: '1rem' }}>{formulario.id ? 'Editar refeição' : 'Nova refeição'}</h3>
+          <div className="alim-form-grid">
+            <div className="input-group">
+              <label className="input-label">Hora</label>
+              <input type="time" className="input-field" value={formulario.hora} onChange={mudar('hora')} required />
+            </div>
+            <div className="input-group">
+              <label className="input-label">Refeição</label>
+              <input className="input-field" value={formulario.nome} onChange={mudar('nome')} placeholder="Ex.: Almoço" required />
+            </div>
+          </div>
+          <div className="input-group">
+            <label className="input-label">O que oferecer</label>
+            <input className="input-field" value={formulario.oferecer || ''} onChange={mudar('oferecer')} placeholder="Ex.: Sopa de legumes + fruta" />
+          </div>
+          <div className="input-group">
+            <label className="input-label">Notas</label>
+            <textarea className="input-field" rows={3} value={formulario.notas || ''} onChange={mudar('notas')} />
+          </div>
+          <div style={{ display: 'flex', gap: '0.75rem' }}>
+            <button type="button" className="btn btn-outline" style={{ flex: 1, borderRadius: '16px', padding: '0.85rem' }} onClick={() => setFormulario(null)}>
+              Cancelar
+            </button>
+            <button type="submit" className="btn btn-primary" style={{ flex: 1.5, borderRadius: '16px', padding: '0.85rem' }}>
+              Guardar
+            </button>
+          </div>
+          {novo && formulario?.id && (
+                  <button type="button" className="m-mole" onClick={() => { apagar(formulario.id); setFormulario(null); }}>
+                    <Trash2 size={17} /> Apagar esta refeição
+                  </button>
+                )}
+              </form>
+  );
+
+  if (novo) {
+    const cores = { manha: 'm-milk', meiaManha: 'm-mint', almoco: 'm-pink', lanche: 'm-sun', jantar: 'm-lilac', noite: 'm-sky', outro: 'm-pink' };
+    return (
+      <>
+        <div className="m-pc m-fase">
+          {aEditarFase ? (
+            <form onSubmit={guardarFase} className="alim-fase-form">
+              <input className="input-field" value={faseTexto} onChange={(e) => setFaseTexto(e.target.value)} placeholder="Ex.: 1.º passo – sopa de legumes" autoFocus />
+              <button type="button" className="btn btn-outline" onClick={() => setAEditarFase(false)}>Cancelar</button>
+              <button type="submit" className="btn btn-primary">Guardar</button>
+            </form>
+          ) : (
+            <button type="button" onClick={() => { setFaseTexto(fase); setAEditarFase(true); }} aria-label="Mudar de fase">
+              <span><strong>Fase atual:</strong> {fase || 'por definir'}</span>
+              <Pencil size={16} />
+            </button>
+          )}
+        </div>
+        <div className="m-espaco">
+          {formulario ? <div ref={trazerParaVista}>{formAdicionar}</div> : <Botao onClick={() => setFormulario({ ...VAZIA })}>Acrescentar refeição</Botao>}
+        </div>
+        {lista.length === 0 && <Lista><Item selo="–" titulo="Sem plano" detalhe="Acrescenta a primeira refeição" /></Lista>}
+        {lista.map((r) => (
+          <button type="button" key={r.id} className={`m-pc m-tint m-refeicao ${cores[periodoDoDia(r.hora)]}`}
+            onClick={() => setFormulario({ ...VAZIA, ...r, hora: r.hora || VAZIA.hora })}>
+            <span className="m-prato">{r.hora || '--:--'}</span>
+            <span>
+              <span className="m-t">{r.nome}</span>
+              {r.oferecer && <span className="m-desc">{r.oferecer}</span>}
+              {r.notas && <span className="m-desc m-nota">{r.notas}</span>}
+              {proxima?.refeicao.id === r.id && <span className="m-tag">{proxima.amanha ? 'próxima · amanhã' : 'próxima'}</span>}
+            </span>
+          </button>
+        ))}
+      </>
+    );
+  }
+
   return (
     <>
       <div className="alim-fase">
@@ -84,35 +163,7 @@ const PlanoAlimentar = () => {
       </div>
 
       {formulario ? (
-        <form className="add-form-card" onSubmit={guardar}>
-          <h3 className="h3" style={{ marginBottom: '1rem' }}>{formulario.id ? 'Editar refeição' : 'Nova refeição'}</h3>
-          <div className="alim-form-grid">
-            <div className="input-group">
-              <label className="input-label">Hora</label>
-              <input type="time" className="input-field" value={formulario.hora} onChange={mudar('hora')} required />
-            </div>
-            <div className="input-group">
-              <label className="input-label">Refeição</label>
-              <input className="input-field" value={formulario.nome} onChange={mudar('nome')} placeholder="Ex.: Almoço" required />
-            </div>
-          </div>
-          <div className="input-group">
-            <label className="input-label">O que oferecer</label>
-            <input className="input-field" value={formulario.oferecer || ''} onChange={mudar('oferecer')} placeholder="Ex.: Sopa de legumes + fruta" />
-          </div>
-          <div className="input-group">
-            <label className="input-label">Notas</label>
-            <textarea className="input-field" rows={3} value={formulario.notas || ''} onChange={mudar('notas')} />
-          </div>
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
-            <button type="button" className="btn btn-outline" style={{ flex: 1, borderRadius: '16px', padding: '0.85rem' }} onClick={() => setFormulario(null)}>
-              Cancelar
-            </button>
-            <button type="submit" className="btn btn-primary" style={{ flex: 1.5, borderRadius: '16px', padding: '0.85rem' }}>
-              Guardar
-            </button>
-          </div>
-        </form>
+        formAdicionar
       ) : (
         <button className="btn-quick-add" onClick={() => setFormulario({ ...VAZIA })}>
           <Plus size={22} />
