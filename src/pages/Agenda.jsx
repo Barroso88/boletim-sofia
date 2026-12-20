@@ -3,6 +3,7 @@ import { Calendar as CalendarIcon, Plus, Trash2, ChevronLeft, ChevronRight, Penc
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isSameDay, addMonths, subMonths, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { api } from '../services/api';
+import { proximosEventos } from '../services/inicio';
 import './Agenda.css';
 
 const getTipoClass = (tipo) => {
@@ -295,6 +296,19 @@ const Agenda = () => {
               })
             )}
           </div>
+          {proximosEventos(eventos, new Date(), 4).length > 0 && (
+            <section className="so-novo a-seguir">
+              <h2 className="h2">A seguir</h2>
+              <div className="lista">
+                {proximosEventos(eventos, new Date(), 4).map((e) => (
+                  <button type="button" className="item" key={e.id} onClick={() => { setSelectedDate(new Date(e.data)); setCurrentMonth(new Date(e.data)); }}>
+                    <span className="autocolante"><b>{format(new Date(e.data), 'd')}</b><small>{format(new Date(e.data), 'MMM', { locale: ptBR })}</small></span>
+                    <span><strong>{e.titulo}</strong><small>{e.tipo}, às {format(new Date(e.data), 'HH:mm')}</small></span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
 
       {/* Delete Confirmation Modal */}

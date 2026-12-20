@@ -91,3 +91,9 @@ export const pontoDoArco = (fracao) => ({
   x: Math.round((170 - 150 * Math.cos(Math.PI * fracao)) * 10) / 10,
   y: Math.round((166 - 150 * Math.sin(Math.PI * fracao)) * 10) / 10,
 });
+
+// Próximos eventos da agenda, do mais perto para o mais longe.
+export const proximosEventos = (eventos, agora, limite) => eventos
+  .filter((e) => new Date(e.data) > agora)
+  .sort((a, b) => new Date(a.data) - new Date(b.data))
+  .slice(0, limite);

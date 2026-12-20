@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { idadeDaSofia, tempoPartes, diaDoBanho, fraldaDesenho, nivelBiberao, semanasVizinhas, pontoDoArco, momentoDe } from '../src/services/inicio.js';
+import { idadeDaSofia, tempoPartes, diaDoBanho, fraldaDesenho, nivelBiberao, semanasVizinhas, pontoDoArco, momentoDe, proximosEventos } from '../src/services/inicio.js';
+import { getCorCabecalho, setCorCabecalho } from '../src/services/desenho.js';
 
 const nascimento = new Date(2026, 6, 13);
 
@@ -59,4 +60,29 @@ test('cinco semanas à volta da atual e ponto do arco', () => {
   assert.deepEqual(semanasVizinhas(23), [21, 22, 23, 24, 25]);
   assert.deepEqual(semanasVizinhas(0), [0, 1, 2, 3, 4]);
   assert.deepEqual(pontoDoArco(0.5), { x: 170, y: 16 });
+});
+
+test('agenda "A seguir": só os futuros, por ordem, até ao limite', () => {
+  const agora = new Date('2026-12-20T12:00');
+  const eventos = [
+    { id: 1, data: '2026-12-28T09:15' },
+    { id: 2, data: '2026-12-01T10:00' },
+    { id: 3, data: '2026-12-22T10:30' },
+    { id: 4, data: '2027-01-05T10:00' },
+  ];
+  assert.deepEqual(proximosEventos(eventos, agora, 2).map((e) => e.id), [3, 1]);
+  assert.deepEqual(proximosEventos([], agora, 2), []);
+});
+
+test('cor do cabeçalho: rosa por defeito e só aceita as cores da lista', () => {
+  const guardado = new Map();
+  globalThis.localStorage = { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, v), removeItem: (k) => guardado.delete(k) };
+  globalThis.window = { dispatchEvent() {} };
+  assert.equal(getCorCabecalho(), 'rosa');
+  setCorCabecalho('azul');
+  assert.equal(getCorCabecalho(), 'azul');
+  guardado.set('sofia_cor_cabecalho', 'qualquer');
+  assert.equal(getCorCabecalho(), 'rosa');
+  delete globalThis.localStorage;
+  delete globalThis.window;
 });

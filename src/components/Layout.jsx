@@ -6,7 +6,9 @@ import { isNatalAtivo, getNeve, NATAL_CABECALHO } from '../services/natal';
 import { preCarregar } from '../services/paginas';
 import NatalBow from './NatalBow';
 import NatalSnow from './NatalSnow';
-import { getDesenhoInicio } from '../services/desenho';
+import { getDesenhoInicio, getCorCabecalho, EVENTO_DESENHO } from '../services/desenho';
+import Capa from './Capa';
+import '../estilo-novo.css';
 import { carregarFonteCabecalho } from '../services/fontes';
 import './Layout.css';
 
@@ -17,6 +19,23 @@ const Layout = ({ children }) => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [natal, setNatal] = useState(isNatalAtivo);
   const [neve, setNeve] = useState(getNeve);
+  const [desenho, setDesenho] = useState(getDesenhoInicio);
+  const [corCapa, setCorCapa] = useState(getCorCabecalho);
+  const novo = desenho === 'novo';
+
+  useEffect(() => {
+    const aoMudarDesenho = () => {
+      setDesenho(getDesenhoInicio());
+      setCorCapa(getCorCabecalho());
+    };
+    window.addEventListener(EVENTO_DESENHO, aoMudarDesenho);
+    return () => window.removeEventListener(EVENTO_DESENHO, aoMudarDesenho);
+  }, []);
+
+  useEffect(() => {
+    document.body.classList.toggle('estilo-novo', novo);
+    return () => document.body.classList.remove('estilo-novo');
+  }, [novo]);
 
   useEffect(() => {
     const savedPattern = localStorage.getItem('sofia_header_pattern');
@@ -68,9 +87,6 @@ const Layout = ({ children }) => {
     };
   }, []);
 
-  // No novo Início o cabeçalho faz parte da própria página (no computador a barra continua, para navegar)
-  const inicioNovo = location.pathname === '/' && getDesenhoInicio() === 'novo';
-
   const handleRefresh = () => {
     setIsRefreshing(true);
     setTimeout(() => {
@@ -96,7 +112,7 @@ const Layout = ({ children }) => {
       <VitaminaModal />
       {natal && neve !== 'desligada' && <NatalSnow key={neve} tipo={neve} />}
       <nav
-        className={`navbar glass-card theme-neon${natal ? ' navbar-natal' : ''}${inicioNovo ? ' navbar-escondida' : ''}`}
+        className={`navbar glass-card theme-neon${natal ? ' navbar-natal' : ''}${novo ? ' navbar-escondida' : ''}`}
         style={{
           '--header-pattern': `url('${natal ? NATAL_CABECALHO : headerPattern}')`,
           ...(natal ? { '--header-pattern-size': 'cover' } : {})
@@ -165,13 +181,14 @@ const Layout = ({ children }) => {
         </div>
       </nav>
       
+      {novo && <Capa natal={natal} letra={headerFont} cor={corCapa} aAtualizar={isRefreshing} onAtualizar={handleRefresh} />}
       <main className="main-content container animate-fade-in">
         {children}
       </main>
 
       {/* On mobile, this standalone nav-links sits at the very root of the layout avoiding ALL stacking context traps */}
-      <div className={`nav-links mobile-only${natal ? ' nav-links-natal' : ''}`}>
-        {natal && <NatalBow />}
+      <div className={`nav-links mobile-only${natal && !novo ? ' nav-links-natal' : ''}`}>
+        {natal && !novo && <NatalBow />}
         {navItems.map((item) => (
           <Link
             key={item.path}

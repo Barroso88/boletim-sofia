@@ -137,11 +137,13 @@ const PerfilDados = () => {
       <form className="perfil-form glass-card" onSubmit={handleSave}>
         <div className="form-grid">
           
+          <h3 className="so-novo grupo-titulo">Nascimento</h3>
           {renderField(<UserCircle size={16} />, "Nome Completo", "nome_completo", "text", "Ex: Sofia Morais Barroso", true)}
           {renderField(<Calendar size={16} />, "Data de Nascimento", "data_nascimento", "date", "")}
           {renderField(<Calendar size={16} />, "Data Provável de Parto (DPP)", "data_provavel_parto", "date", "")}
           {renderField(<MapPin size={16} />, "Local de Nascimento", "local_nascimento", "text", "Ex: Maternidade Alfredo da Costa")}
           
+          <h3 className="so-novo grupo-titulo">Família e morada</h3>
           {renderField(<Users size={16} />, "Nome da Mãe", "nome_mae", "text", "Nome da mãe")}
           {renderField(<Users size={16} />, "Nome do Pai", "nome_pai", "text", "Nome do pai")}
           
@@ -149,6 +151,7 @@ const PerfilDados = () => {
           {renderField(<Map size={16} />, "Código Postal", "codigo_postal", "text", "1111-111")}
           {renderField(<MapPin size={16} />, "Cidade", "cidade", "text", "Ex: Lisboa")}
           
+          <h3 className="so-novo grupo-titulo">À nascença e notas</h3>
           {renderField(<Hash size={16} />, "Peso à Nascença", "peso_nascimento", "text", "Ex: 3.250 kg")}
           {renderField(<Hash size={16} />, "Altura à Nascença", "altura_nascimento", "text", "Ex: 50 cm")}
           {renderField(<Droplet size={16} />, "Grupo Sanguíneo", "grupo_sanguineo", "text", "Ex: O+")}

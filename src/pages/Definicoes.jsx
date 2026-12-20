@@ -3,7 +3,7 @@ import { Settings, Palette, CheckCircle, BellRing, Eye, RotateCcw, Sparkles, Ima
 import { isNatalAtivo, setNatalAtivo, aplicarTema, getNeve, setNeve, getFundo, setFundo } from '../services/natal';
 import { carregarTodasAsFontes } from '../services/fontes';
 import { PESSOAS, getQuem, setQuem } from '../services/quem';
-import { getDesenhoInicio, setDesenhoInicio } from '../services/desenho';
+import { getDesenhoInicio, setDesenhoInicio, getCorCabecalho, setCorCabecalho, CORES_CABECALHO } from '../services/desenho';
 import './Definicoes.css';
 
 const BABY_THEMES = [
@@ -48,6 +48,7 @@ const Definicoes = () => {
   const [mensagemSucesso, setMensagemSucesso] = useState('');
   const [natal, setNatal] = useState(isNatalAtivo);
   const [desenho, setDesenho] = useState(getDesenhoInicio);
+  const [corCapa, setCorCapa] = useState(getCorCabecalho);
   const [neve, setNeveEscolhida] = useState(getNeve);
   const [fundo, setFundoEscolhido] = useState(getFundo);
   const [quem, setQuemEscolhido] = useState(getQuem);
@@ -244,16 +245,16 @@ const Definicoes = () => {
           )}
         </div>
 
-        {/* Desenho da página de Início */}
+        {/* Desenho da app */}
         <div className="glass-card settings-section animate-fade-in">
           <div className="settings-header">
             <Sparkles size={24} color="var(--color-primary)" />
-            <h3 className="h3">Aspeto do Início</h3>
+            <h3 className="h3">Aspeto da app</h3>
           </div>
           <p className="text-small mb-4">
-            Podes voltar ao desenho anterior da página de Início quando quiseres. A escolha fica neste dispositivo.
+            Podes voltar ao desenho anterior de toda a app quando quiseres. A escolha fica neste dispositivo.
           </p>
-          <div className="natal-seg" role="radiogroup" aria-label="Aspeto do Início">
+          <div className="natal-seg" role="radiogroup" aria-label="Aspeto da app">
             {[
               { id: 'novo', nome: 'Novo' },
               { id: 'classico', nome: 'Clássico' },
@@ -271,8 +272,31 @@ const Definicoes = () => {
           </div>
         </div>
 
+        {/* Cor do cabeçalho (só no novo desenho) */}
+        <div className="so-novo glass-card settings-section">
+          <div className="settings-header">
+            <Palette size={24} color="var(--color-primary)" />
+            <h3 className="h3">Cor do cabeçalho</h3>
+          </div>
+          <p className="text-small mb-4">A cor do cabeçalho com a foto da Sofia, no telemóvel.</p>
+          <div className="cores-capa" role="radiogroup" aria-label="Cor do cabeçalho">
+            {CORES_CABECALHO.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                role="radio"
+                aria-checked={corCapa === c.id}
+                style={{ background: c.fundo }}
+                onClick={() => { setCorCabecalho(c.id); setCorCapa(c.id); }}
+              >
+                {c.nome}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Selector de Padrão do Cabeçalho */}
-        <div className="glass-card settings-section animate-fade-in" style={{ border: '2px solid rgba(2,132,199,0.25)', background: 'linear-gradient(135deg, rgba(255,255,255,0.9), rgba(224,242,254,0.5))' }}>
+        <div className="so-computador glass-card settings-section animate-fade-in" style={{ border: '2px solid rgba(2,132,199,0.25)', background: 'linear-gradient(135deg, rgba(255,255,255,0.9), rgba(224,242,254,0.5))' }}>
           <div className="settings-header">
             <Image size={24} color="var(--color-primary)" />
             <h3 className="h3" style={{ color: 'var(--color-primary-dark)' }}>🖼️ Padrão do Cabeçalho</h3>
