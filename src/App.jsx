@@ -1,7 +1,7 @@
 import { Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
-import Dashboard from './pages/Dashboard';
+import Inicio from './pages/Inicio';
 import Pagina from './components/Pagina';
 import ErroPagina from './components/ErroPagina';
 import { aplicarTema } from './services/natal';
@@ -32,7 +32,7 @@ function Rotas() {
     <ErroPagina chave={pathname}>
       <Suspense fallback={null}>
         <Routes>
-          <Route path="/" element={<Dashboard />} />
+          <Route path="/" element={<Inicio />} />
           <Route path="/agenda" element={<Pagina caminho="/agenda" />} />
           <Route path="/alimentacao" element={<Pagina caminho="/alimentacao" />} />
           <Route path="/marcos" element={<MarcosParaRegistos />} />

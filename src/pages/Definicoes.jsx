@@ -3,6 +3,7 @@ import { Settings, Palette, CheckCircle, BellRing, Eye, RotateCcw, Sparkles, Ima
 import { isNatalAtivo, setNatalAtivo, aplicarTema, getNeve, setNeve, getFundo, setFundo } from '../services/natal';
 import { carregarTodasAsFontes } from '../services/fontes';
 import { PESSOAS, getQuem, setQuem } from '../services/quem';
+import { getDesenhoInicio, setDesenhoInicio } from '../services/desenho';
 import './Definicoes.css';
 
 const BABY_THEMES = [
@@ -46,6 +47,7 @@ const Definicoes = () => {
   const [headerFont, setHeaderFont] = useState("'Sweet Cucumber Mocktail', cursive");
   const [mensagemSucesso, setMensagemSucesso] = useState('');
   const [natal, setNatal] = useState(isNatalAtivo);
+  const [desenho, setDesenho] = useState(getDesenhoInicio);
   const [neve, setNeveEscolhida] = useState(getNeve);
   const [fundo, setFundoEscolhido] = useState(getFundo);
   const [quem, setQuemEscolhido] = useState(getQuem);
@@ -240,6 +242,33 @@ const Definicoes = () => {
               </div>
             </div>
           )}
+        </div>
+
+        {/* Desenho da página de Início */}
+        <div className="glass-card settings-section animate-fade-in">
+          <div className="settings-header">
+            <Sparkles size={24} color="var(--color-primary)" />
+            <h3 className="h3">Aspeto do Início</h3>
+          </div>
+          <p className="text-small mb-4">
+            Podes voltar ao desenho anterior da página de Início quando quiseres. A escolha fica neste dispositivo.
+          </p>
+          <div className="natal-seg" role="radiogroup" aria-label="Aspeto do Início">
+            {[
+              { id: 'novo', nome: 'Novo' },
+              { id: 'classico', nome: 'Clássico' },
+            ].map((opcao) => (
+              <button
+                key={opcao.id}
+                type="button"
+                role="radio"
+                aria-checked={desenho === opcao.id}
+                onClick={() => { setDesenhoInicio(opcao.id); setDesenho(opcao.id); }}
+              >
+                {opcao.nome}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Selector de Padrão do Cabeçalho */}
