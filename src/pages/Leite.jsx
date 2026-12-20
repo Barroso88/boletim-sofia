@@ -6,6 +6,9 @@ import { Star, Plus, Milk, Trash2, Calendar as CalendarIcon, Clock, Minus, Spark
 import { api } from '../services/api';
 import { comAutor } from '../services/quem';
 import Quem from '../components/Quem';
+import { Biberao } from '../components/inicio/Desenhos';
+import fraldaDesenhoImg from '../assets/inicio/fralda-coco.png';
+import bebeDormeImg from '../assets/inicio/bebe-dorme.png';
 import './Leite.css';
 import biberaoIcon from '../assets/icons/baby-bottle.png';
 import fraldaIcon from '../assets/icons/diaper.png';
@@ -538,7 +541,8 @@ const Leite = () => {
       {/* Header */}
       <header className="page-header mb-2">
         <h1 className="page-title">
-          <span>Leite, Fraldas, Sono, Banho & Marcos</span>
+          <span className="so-classico">Leite, Fraldas, Sono, Banho & Marcos</span>
+          <span className="so-novo">Registos</span>
           <Sparkles size={24} style={{ color: 'var(--color-secondary)' }} />
         </h1>
         <p className="text-secondary" style={{ marginTop: '0.2rem' }}>Acompanhamento diário da Sofia</p>
@@ -626,7 +630,8 @@ const Leite = () => {
         <>
 
           {/* Hero Stats Card */}
-          <div className="leite-hero-card">
+          <div className="leite-hero-card hero-leite">
+            {dataSelecionada === hojeStr && <span className="so-novo hero-desenho biberao"><Biberao ml={totalMlDoDia} cheio /></span>}
             <div className="hero-top-row">
               <div className="hero-title-group">
                 <div className="icon-badge-glow">
@@ -860,7 +865,8 @@ const Leite = () => {
       {activeSubTab === 'fraldas' && (
         <>
           {/* Hero Stats Card */}
-          <div className="leite-hero-card">
+          <div className="leite-hero-card hero-fraldas">
+            <img className="so-novo hero-desenho" src={fraldaDesenhoImg} alt="" />
             <div className="hero-top-row">
               <div className="hero-title-group">
                 <div className="icon-badge-glow" style={{ background: 'linear-gradient(135deg, #0284c7, #6366f1)' }}>
@@ -1067,7 +1073,8 @@ const Leite = () => {
       {activeSubTab === 'sonos' && (
         <>
           {/* Hero Stats Card */}
-          <div className="leite-hero-card">
+          <div className="leite-hero-card hero-sono">
+            <img className="so-novo hero-desenho" src={bebeDormeImg} alt="" />
             <div className="hero-top-row">
               <div className="hero-title-group">
                 <div className="icon-badge-glow" style={{ background: 'linear-gradient(135deg, #8b5cf6, #c084fc)' }}>

@@ -729,7 +729,7 @@
   }
 }
 
-/* no novo Início, em telemóvel e tablet, o cabeçalho é o da própria página */
+/* no novo desenho, em telemóvel e tablet, o cabeçalho é a Capa */
 @media (max-width: 1024px) {
   .navbar.navbar-escondida.glass-card {
     display: none;

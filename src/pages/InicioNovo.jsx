@@ -1,18 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { differenceInWeeks, format } from 'date-fns';
 import { pt } from 'date-fns/locale';
-import { RefreshCw, Settings } from 'lucide-react';
 import { api } from '../services/api';
 import { comAutor } from '../services/quem';
 import { proximaRefeicao, agoraEmLisboa } from '../services/alimentacao';
-import { isNatalAtivo, NATAL_CABECALHO } from '../services/natal';
-import { carregarFonteCabecalho } from '../services/fontes';
 import { defaultVacinas } from '../data/defaultVacinas';
 import { SALTOS_DESENVOLVIMENTO } from '../data/saltos';
 import { idadeDaSofia, momentoDe, tempoPartes, diaDoBanho, fraldaDesenho, semanasVizinhas, pontoDoArco } from '../services/inicio';
 import { Biberao, MiniBiberao, Ceu } from '../components/inicio/Desenhos';
-import sofiaFoto from '../assets/inicio/sofia.png';
 import bebeAcordada from '../assets/inicio/bebe-acordada.png';
 import bebeDorme from '../assets/inicio/bebe-dorme.png';
 import bebeBanho from '../assets/inicio/bebe-banho.png';
@@ -73,7 +69,6 @@ const InicioNovo = () => {
   const [cheio, setCheio] = useState(false);
   const [botao, setBotao] = useState(null);
   const [erroCasa, setErroCasa] = useState(false);
-  const natal = isNatalAtivo();
 
   const carregar = useCallback(() => {
     api.getAgenda().then((d) => setEventos(d || []));
@@ -110,9 +105,6 @@ const InicioNovo = () => {
     const id = window.setTimeout(() => setCheio(true), 120);
     return () => window.clearTimeout(id);
   }, []);
-
-  const letraDoNome = localStorage.getItem('sofia_header_font') || "'Sweet Cucumber Mocktail', cursive";
-  useEffect(() => carregarFonteCabecalho(letraDoNome), [letraDoNome]);
 
   // Sono
   const sonoEmCurso = sonos.find((s) => !s.hora_fim);
@@ -208,21 +200,6 @@ const InicioNovo = () => {
 
   return (
     <div className={`inicio${noite ? ' noite' : ''}`}>
-      <header className="capa">
-        <div className="placa" style={natal ? { backgroundImage: `url('${NATAL_CABECALHO}')` } : undefined} aria-hidden="true" />
-        <Link to="/perfil" className={`nome${natal ? ' nome-natal' : ''}`} style={{ fontFamily: letraDoNome }}>
-          Sofia
-          <small>13 de julho de 2026</small>
-        </Link>
-        <Link to="/perfil" className="foto" aria-label="Perfil da Sofia">
-          <img src={sofiaFoto} alt="A Sofia sentada a sorrir, com um laço vermelho" />
-        </Link>
-        <div className="ferramentas">
-          <button type="button" aria-label="Atualizar" onClick={() => { setAgora(new Date()); carregar(); }}><RefreshCw size={19} /></button>
-          <Link to="/definicoes" aria-label="Definições"><Settings size={19} /></Link>
-        </div>
-      </header>
-
       <section className="pecas idade" aria-label={`Idade: ${idade.grande} ${idade.unidade}. ${idade.dias} dias, ${idade.semanas} semanas, faltam ${idade.faltam} dias ${idade.marco}.`}>
         <svg viewBox="0 0 340 184" aria-hidden="true">
           <defs>

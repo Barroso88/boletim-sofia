@@ -212,6 +212,14 @@ const Peso = ({ subTab = 'peso' }) => {
             </button>
           </div>
 
+          {processedRegistos.length > 0 && (
+            <div className="so-novo destaque-medida">
+              <span>Último peso</span>
+              <b>{String(processedRegistos[0].peso).replace('.', ',')} kg</b>
+              {processedRegistos.length > 1 && <small>{`${processedRegistos[0].peso >= processedRegistos[1].peso ? 'Mais' : 'Menos'} ${Math.abs(Math.round((processedRegistos[0].peso - processedRegistos[1].peso) * 1000))} g`} desde o registo anterior</small>}
+            </div>
+          )}
+
           {/* Weight Chart Card */}
           <div className="glass-card mb-4" style={{ padding: '1.25rem 1rem 0.5rem' }}>
             <WeightChart chartData={chartDataPeso} />
@@ -307,6 +315,14 @@ const Peso = ({ subTab = 'peso' }) => {
               Nova Altura
             </button>
           </div>
+
+          {processedAlturas.length > 0 && (
+            <div className="so-novo destaque-medida altura">
+              <span>Última altura</span>
+              <b>{String(processedAlturas[0].altura).replace('.', ',')} cm</b>
+              {processedAlturas.length > 1 && <small>{`${processedAlturas[0].altura >= processedAlturas[1].altura ? 'Mais' : 'Menos'} ${String(parseFloat(Math.abs(processedAlturas[0].altura - processedAlturas[1].altura).toFixed(1))).replace('.', ',')} cm`} desde o registo anterior</small>}
+            </div>
+          )}
 
           {/* Height Chart Card */}
           <div className="glass-card mb-4" style={{ padding: '1.25rem 1rem 0.5rem' }}>
