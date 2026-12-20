@@ -6,6 +6,9 @@ import TeethMap from '../components/TeethMap';
 import SaltosTimeline from '../components/SaltosTimeline';
 import { api } from '../services/api';
 import './Marcos.css';
+import { Brain, Smile } from 'lucide-react';
+import { useNovo } from '../components/novo/useNovo';
+import { Separadores, Botao, Lista, Item } from '../components/novo/Pecas';
 
 const ICONS = ['👶', '🌟', '👣', '🗣️', '🦷', '🍼', '🧸', '🎉', '✈️', '❤️', '🎂', '🏥', '💉', '🌈', '🐣', '👏'];
 
@@ -21,6 +24,7 @@ const MARCO_COLORS = [
 ];
 
 const Marcos = () => {
+  const novo = useNovo();
   const [marcos, setMarcos] = useState([]);
   const [adicionando, setAdicionando] = useState(false);
   const [editandoId, setEditandoId] = useState(null);
@@ -90,36 +94,7 @@ const Marcos = () => {
     setConfirmarDelete(null);
   };
 
-  return (
-    <div className="page-container">
-      {/* Header */}
-      <div className="flex-between mb-4">
-        <h2 className="h2 text-gradient">Marcos Importantes</h2>
-        {activeTab === 'timeline' && (
-          <button className="btn-primary" onClick={() => setAdicionando(true)}>
-            <Plus size={20} />
-            <span className="hide-mobile">Adicionar Marco</span>
-          </button>
-        )}
-      </div>
-
-      {/* Tabs */}
-      <div className="marcos-tabs">
-        <button className={`marcos-tab ${activeTab === 'timeline' ? 'active' : ''}`} onClick={() => setActiveTab('timeline')}>
-          ⭐ Linha do Tempo
-        </button>
-        <button className={`marcos-tab ${activeTab === 'teeth' ? 'active' : ''}`} onClick={() => setActiveTab('teeth')}>
-          🦷 Dentição
-        </button>
-        <button className={`marcos-tab ${activeTab === 'saltos' ? 'active' : ''}`} onClick={() => setActiveTab('saltos')}>
-          🧠 Saltos
-        </button>
-      </div>
-
-      {activeTab === 'timeline' && (
-        <>
-          {/* Add Marco Form */}
-          {adicionando && (
+  const janelaMarco = adicionando && (
             <div className="marco-form-card">
               <div className="flex-between mb-4">
                 <h3 className="h3">Novo Marco da Sofia</h3>
@@ -203,9 +178,103 @@ const Marcos = () => {
                     Cancelar
                   </button>
                 </div>
+                {novo && editandoId && (
+                  <button type="button" className="m-mole" onClick={() => { setAdicionando(false); setConfirmarDelete(editandoId); }}>
+                    <Trash2 size={17} /> Apagar este marco
+                  </button>
+                )}
               </form>
             </div>
-          )}
+          );
+  const janelaApagar = confirmarDelete && (
+        <div
+          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000 }}
+          onClick={() => setConfirmarDelete(null)}
+        >
+          <div
+            className="glass-card animate-fade-in"
+            style={{ padding: '2rem', maxWidth: '380px', width: '90%', textAlign: 'center' }}
+            onClick={e => e.stopPropagation()}
+          >
+            <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'rgba(239,68,68,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
+              <AlertTriangle size={28} color="#ef4444" />
+            </div>
+            <h3 style={{ margin: '0 0 0.5rem', fontSize: '1.1rem', fontWeight: 800 }}>Remover Marco?</h3>
+            <p style={{ color: 'var(--color-text-light)', fontSize: '0.9rem', margin: '0 0 1.5rem' }}>
+              Esta memória será apagada permanentemente.
+            </p>
+            <div style={{ display: 'flex', gap: '0.75rem' }}>
+              <button className="btn-outline" style={{ flex: 1 }} onClick={() => setConfirmarDelete(null)}>
+                <X size={16} /> Cancelar
+              </button>
+              <button
+                className="btn-primary"
+                style={{ flex: 1, background: '#ef4444', borderColor: '#ef4444' }}
+                onClick={removerMarco}
+              >
+                <Trash2 size={16} /> Remover
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+
+  if (novo) {
+    return (
+      <>
+        <Separadores atual={activeTab} onMudar={setActiveTab} lista={[['timeline', 'Marcos', Star], ['saltos', 'Saltos', Brain], ['teeth', 'Dentes', Smile]]} />
+        {activeTab === 'timeline' && (
+          <>
+            <Lista>
+              {marcos.length === 0 && <Item selo="★" titulo="Ainda sem marcos" detalhe="Regista o primeiro momento especial" />}
+              {marcos.map((m) => (
+                <Item key={m.id} selo={m.icone} titulo={m.titulo}
+                  detalhe={`${format(new Date(m.data), "d 'de' MMMM 'de' yyyy", { locale: ptBR })}${m.descricao ? ` · ${m.descricao}` : ''}`}
+                  onClick={() => abrirEdicao(m)}
+                  fim={<span className={`m-tag${new Date(m.data) > new Date() ? ' m-espera' : ''}`}>{new Date(m.data) > new Date() ? 'Em breve' : 'Feito'}</span>} />
+              ))}
+            </Lista>
+            <div className="m-espaco"><Botao onClick={() => setAdicionando(true)}>Novo marco</Botao></div>
+            {janelaMarco}
+          </>
+        )}
+        {activeTab === 'teeth' && <TeethMap />}
+        {activeTab === 'saltos' && <SaltosTimeline />}
+        {janelaApagar}
+      </>
+    );
+  }
+
+  return (
+    <div className="page-container">
+      {/* Header */}
+      <div className="flex-between mb-4">
+        <h2 className="h2 text-gradient">Marcos Importantes</h2>
+        {activeTab === 'timeline' && (
+          <button className="btn-primary" onClick={() => setAdicionando(true)}>
+            <Plus size={20} />
+            <span className="hide-mobile">Adicionar Marco</span>
+          </button>
+        )}
+      </div>
+
+      {/* Tabs */}
+      <div className="marcos-tabs">
+        <button className={`marcos-tab ${activeTab === 'timeline' ? 'active' : ''}`} onClick={() => setActiveTab('timeline')}>
+          ⭐ Linha do Tempo
+        </button>
+        <button className={`marcos-tab ${activeTab === 'teeth' ? 'active' : ''}`} onClick={() => setActiveTab('teeth')}>
+          🦷 Dentição
+        </button>
+        <button className={`marcos-tab ${activeTab === 'saltos' ? 'active' : ''}`} onClick={() => setActiveTab('saltos')}>
+          🧠 Saltos
+        </button>
+      </div>
+
+      {activeTab === 'timeline' && (
+        <>
+          {/* Add Marco Form */}
+          {janelaMarco}
 
           {/* Timeline */}
           {marcos.length === 0 ? (
@@ -301,38 +370,7 @@ const Marcos = () => {
       {activeTab === 'saltos' && <SaltosTimeline />}
 
       {/* Delete Confirmation Modal */}
-      {confirmarDelete && (
-        <div
-          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000 }}
-          onClick={() => setConfirmarDelete(null)}
-        >
-          <div
-            className="glass-card animate-fade-in"
-            style={{ padding: '2rem', maxWidth: '380px', width: '90%', textAlign: 'center' }}
-            onClick={e => e.stopPropagation()}
-          >
-            <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'rgba(239,68,68,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
-              <AlertTriangle size={28} color="#ef4444" />
-            </div>
-            <h3 style={{ margin: '0 0 0.5rem', fontSize: '1.1rem', fontWeight: 800 }}>Remover Marco?</h3>
-            <p style={{ color: 'var(--color-text-light)', fontSize: '0.9rem', margin: '0 0 1.5rem' }}>
-              Esta memória será apagada permanentemente.
-            </p>
-            <div style={{ display: 'flex', gap: '0.75rem' }}>
-              <button className="btn-outline" style={{ flex: 1 }} onClick={() => setConfirmarDelete(null)}>
-                <X size={16} /> Cancelar
-              </button>
-              <button
-                className="btn-primary"
-                style={{ flex: 1, background: '#ef4444', borderColor: '#ef4444' }}
-                onClick={removerMarco}
-              >
-                <Trash2 size={16} /> Remover
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {janelaApagar}
     </div>
   );
 };

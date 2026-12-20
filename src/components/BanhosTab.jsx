@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { format, parseISO } from 'date-fns';
+import { format, parseISO, differenceInCalendarDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Plus, Clock, Pencil, Trash2 } from 'lucide-react';
 import { api } from '../services/api';
@@ -7,9 +7,14 @@ import { tempoDesdeBanho } from '../services/banhos';
 import { comAutor } from '../services/quem';
 import Quem from './Quem';
 import banhoIcon from '../assets/icons/baby-bath.svg';
+import bebeBanhoImg from '../assets/inicio/bebe-banho.png';
+import { useNovo } from './novo/useNovo';
+import { Seccao, Botao, Lista, Item, Resumo } from './novo/Pecas';
+import { trazerParaVista } from './novo/vista';
 
 // Separador "Banhos" da página de Registos. `data` é o dia escolhido (yyyy-MM-dd).
 const BanhosTab = ({ data }) => {
+  const novo = useNovo();
   const [registos, setRegistos] = useState([]);
   const [aAdicionar, setAAdicionar] = useState(false);
   const [editandoId, setEditandoId] = useState(null);
@@ -51,6 +56,61 @@ const BanhosTab = ({ data }) => {
     setAConfirmar(null);
   };
 
+  const formBanho = (
+    <form className="add-form-card" onSubmit={guardar}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+            <h3 className="h3 flex-center" style={{ gap: '0.5rem' }}>
+              <img src={banhoIcon} alt="" style={{ width: '22px', height: '22px', objectFit: 'contain' }} />
+              <span>{editandoId ? 'Editar Banho' : 'Registar Banho'}</span>
+            </h3>
+            <span className="text-secondary" style={{ fontSize: '0.85rem' }}>{data}</span>
+          </div>
+          <div style={{ marginBottom: '1.5rem' }}>
+            <div className="form-section-title">Hora do Banho</div>
+            <label className="banho-hora">
+              <Clock size={18} className="text-secondary" />
+              <input type="time" value={hora} onChange={(e) => setHora(e.target.value)} required />
+            </label>
+          </div>
+          <div style={{ display: 'flex', gap: '0.75rem' }}>
+            <button type="button" className="btn btn-outline" style={{ flex: 1, borderRadius: '16px', padding: '0.85rem' }} onClick={fechar}>
+              Cancelar
+            </button>
+            <button type="submit" className="btn btn-primary" style={{ flex: 1.5, borderRadius: '16px', padding: '0.85rem' }}>
+              Confirmar Banho
+            </button>
+          </div>
+          {novo && editandoId && (
+                  <button type="button" className="m-mole" onClick={() => { apagar(editandoId); fechar(); }}>
+                    <Trash2 size={17} /> Apagar este banho
+                  </button>
+                )}
+              </form>
+  );
+
+  if (novo) {
+    const diasDesde = ultimo ? differenceInCalendarDays(new Date(), parseISO(ultimo.data)) : null;
+    const quando = diasDesde === null ? '--' : diasDesde === 0 ? 'hoje' : diasDesde === 1 ? 'ontem' : `há ${diasDesde} dias`;
+    return (
+      <>
+        <Resumo cor="m-sky" titulo="Último banho" valor={quando}>
+          <img src={bebeBanhoImg} alt="" />
+        </Resumo>
+        <div className="m-espaco">
+          {aAdicionar ? <div ref={trazerParaVista}>{formBanho}</div> : <Botao onClick={() => abrirFormulario(null)}>Registar banho</Botao>}
+        </div>
+        <Seccao titulo="Banhos registados" cor="#22699f" />
+        <Lista>
+          {doDia.length === 0 && <Item selo="–" titulo="Sem banhos neste dia" />}
+          {doDia.map((r) => (
+            <Item key={r.id} a={format(parseISO(r.data), 'd')} b={format(parseISO(r.data), 'MMM', { locale: ptBR })} titulo="Banho"
+              detalhe={<>{r.hora}<Quem nome={r.quem} /></>} onClick={() => abrirFormulario(r)} />
+          ))}
+        </Lista>
+      </>
+    );
+  }
+
   return (
     <>
       <div className="leite-hero-card">
@@ -80,30 +140,7 @@ const BanhosTab = ({ data }) => {
           <span>Registar Banho</span>
         </button>
       ) : (
-        <form className="add-form-card" onSubmit={guardar}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-            <h3 className="h3 flex-center" style={{ gap: '0.5rem' }}>
-              <img src={banhoIcon} alt="" style={{ width: '22px', height: '22px', objectFit: 'contain' }} />
-              <span>{editandoId ? 'Editar Banho' : 'Registar Banho'}</span>
-            </h3>
-            <span className="text-secondary" style={{ fontSize: '0.85rem' }}>{data}</span>
-          </div>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div className="form-section-title">Hora do Banho</div>
-            <label className="banho-hora">
-              <Clock size={18} className="text-secondary" />
-              <input type="time" value={hora} onChange={(e) => setHora(e.target.value)} required />
-            </label>
-          </div>
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
-            <button type="button" className="btn btn-outline" style={{ flex: 1, borderRadius: '16px', padding: '0.85rem' }} onClick={fechar}>
-              Cancelar
-            </button>
-            <button type="submit" className="btn btn-primary" style={{ flex: 1.5, borderRadius: '16px', padding: '0.85rem' }}>
-              Confirmar Banho
-            </button>
-          </div>
-        </form>
+        formBanho
       )}
 
       <h3 className="h3 flex-center" style={{ gap: '0.5rem', marginTop: '0.5rem' }}>

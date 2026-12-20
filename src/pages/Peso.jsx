@@ -6,6 +6,8 @@ import WeightChart from '../components/WeightChart';
 import HeightChart from '../components/HeightChart';
 import { api } from '../services/api';
 import './Peso.css';
+import { useNovo } from '../components/novo/useNovo';
+import { Seccao, Botao, Lista, Item, Curva } from '../components/novo/Pecas';
 
 // Helper for local date parsing (prevents timezone shifts for YYYY-MM-DD strings)
 const parseDate = (d) => {
@@ -36,6 +38,8 @@ const Peso = ({ subTab = 'peso' }) => {
   const [novaDataAltura, setNovaDataAltura] = useState('');
   const [novaAlturaVal, setNovaAlturaVal] = useState('');
   const [confirmarDeleteAltura, setConfirmarDeleteAltura] = useState(null);
+
+  const novo = useNovo();
 
   useEffect(() => {
     api.getPesos().then(data => setRegistos(data));
@@ -194,6 +198,261 @@ const Peso = ({ subTab = 'peso' }) => {
     ganhoDia: r.ganhoDia,
   }));
 
+  const janelas = (
+    <>
+      {/* ─── ADD / EDIT WEIGHT MODAL ─── */}
+      {adicionando && (
+        <div className="modal-overlay" onClick={() => setAdicionando(false)}>
+          <div className="modal-card" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-title-group">
+                <div className="modal-icon-badge">
+                  <Scale size={22} />
+                </div>
+                <div>
+                  <h3 className="modal-title">{editandoId ? 'Editar Pesagem' : 'Registar Nova Pesagem'}</h3>
+                  <p className="modal-subtitle">Registe o peso atual da Sofia em kg</p>
+                </div>
+              </div>
+              <button className="btn-icon" onClick={() => setAdicionando(false)}>
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={adicionarRegistoPeso} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <div className="input-group">
+                <label className="input-label">Data da Pesagem</label>
+                <input
+                  type="date"
+                  className="input-field"
+                  value={novaData}
+                  onChange={(e) => setNovaData(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="input-group">
+                <label className="input-label">Peso (kg)</label>
+                <input
+                  type="number"
+                  step="0.001"
+                  min="0"
+                  className="input-field"
+                  placeholder="Ex: 3.450"
+                  value={novoPeso}
+                  onChange={(e) => setNovoPeso(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-actions">
+                <button type="button" className="btn-outline" onClick={() => setAdicionando(false)}>
+                  Cancelar
+                </button>
+                <button type="submit" className="btn-primary">
+                  {editandoId ? 'Guardar Alterações' : 'Adicionar Peso'}
+                </button>
+              </div>
+              {novo && editandoId && (
+                <button type="button" className="m-mole" onClick={() => { setAdicionando(false); setConfirmarDelete(editandoId); }}>
+                  <Trash2 size={17} /> Apagar este registo
+                </button>
+              )}
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ─── ADD / EDIT HEIGHT MODAL ─── */}
+      {adicionandoAltura && (
+        <div className="modal-overlay" onClick={() => setAdicionandoAltura(false)}>
+          <div className="modal-card" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-title-group">
+                <div className="modal-icon-badge" style={{ background: 'rgba(139,92,246,0.12)', color: '#8B5CF6' }}>
+                  <Ruler size={22} />
+                </div>
+                <div>
+                  <h3 className="modal-title">{editandoIdAltura ? 'Editar Medição' : 'Registar Nova Altura'}</h3>
+                  <p className="modal-subtitle">Registe a altura atual da Sofia em centímetros (cm)</p>
+                </div>
+              </div>
+              <button className="btn-icon" onClick={() => setAdicionandoAltura(false)}>
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={adicionarRegistoAltura} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <div className="input-group">
+                <label className="input-label">Data da Medição</label>
+                <input
+                  type="date"
+                  className="input-field"
+                  value={novaDataAltura}
+                  onChange={(e) => setNovaDataAltura(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="input-group">
+                <label className="input-label">Altura (cm)</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  className="input-field"
+                  placeholder="Ex: 54.5"
+                  value={novaAlturaVal}
+                  onChange={(e) => setNovaAlturaVal(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-actions">
+                <button type="button" className="btn-outline" onClick={() => setAdicionandoAltura(false)}>
+                  Cancelar
+                </button>
+                <button type="submit" className="btn-primary" style={{ background: 'linear-gradient(135deg, #8B5CF6, #EC4899)' }}>
+                  {editandoIdAltura ? 'Guardar Alterações' : 'Adicionar Altura'}
+                </button>
+              </div>
+              {novo && editandoIdAltura && (
+                <button type="button" className="m-mole" onClick={() => { setAdicionandoAltura(false); setConfirmarDeleteAltura(editandoIdAltura); }}>
+                  <Trash2 size={17} /> Apagar este registo
+                </button>
+              )}
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ─── DELETE WEIGHT CONFIRMATION MODAL ─── */}
+      {confirmarDelete && (
+        <div className="modal-overlay" onClick={() => setConfirmarDelete(null)}>
+          <div className="modal-card" style={{ maxWidth: '400px', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
+            <div style={{ width: '52px', height: '52px', borderRadius: '16px', background: 'rgba(239,68,68,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.5rem' }}>
+              <AlertTriangle size={26} color="#ef4444" />
+            </div>
+            <div>
+              <h3 style={{ margin: '0 0 0.35rem', fontSize: '1.15rem', fontWeight: 800 }}>Remover Pesagem?</h3>
+              <p style={{ color: 'var(--color-text-light)', fontSize: '0.86rem', margin: 0 }}>
+                Este registo de peso será apagado do gráfico e histórico.
+              </p>
+            </div>
+            <div className="form-actions" style={{ marginTop: '0.5rem' }}>
+              <button className="btn-outline" onClick={() => setConfirmarDelete(null)}>
+                <X size={16} /> Cancelar
+              </button>
+              <button
+                className="btn-primary"
+                style={{ background: '#ef4444', borderColor: '#ef4444', boxShadow: '0 4px 14px rgba(239,68,68,0.35)' }}
+                onClick={removerRegistoPeso}
+              >
+                <Trash2 size={16} /> Remover
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── DELETE HEIGHT CONFIRMATION MODAL ─── */}
+      {confirmarDeleteAltura && (
+        <div className="modal-overlay" onClick={() => setConfirmarDeleteAltura(null)}>
+          <div className="modal-card" style={{ maxWidth: '400px', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
+            <div style={{ width: '52px', height: '52px', borderRadius: '16px', background: 'rgba(239,68,68,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.5rem' }}>
+              <AlertTriangle size={26} color="#ef4444" />
+            </div>
+            <div>
+              <h3 style={{ margin: '0 0 0.35rem', fontSize: '1.15rem', fontWeight: 800 }}>Remover Altura?</h3>
+              <p style={{ color: 'var(--color-text-light)', fontSize: '0.86rem', margin: 0 }}>
+                Este registo de altura será apagado do histórico.
+              </p>
+            </div>
+            <div className="form-actions" style={{ marginTop: '0.5rem' }}>
+              <button className="btn-outline" onClick={() => setConfirmarDeleteAltura(null)}>
+                <X size={16} /> Cancelar
+              </button>
+              <button
+                className="btn-primary"
+                style={{ background: '#ef4444', borderColor: '#ef4444', boxShadow: '0 4px 14px rgba(239,68,68,0.35)' }}
+                onClick={removerRegistoAltura}
+              >
+                <Trash2 size={16} /> Remover
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  if (novo) {
+    const peso = subTab === 'peso';
+    const lista = peso ? processedRegistos : processedAlturas;
+    const campo = peso ? 'peso' : 'altura';
+    const unidade = peso ? 'kg' : 'cm';
+    const numero = (v) => String(v).replace('.', ',');
+    // diferença entre um registo e o anterior (a lista vem do mais recente para o mais antigo)
+    const diferenca = (i) => {
+      if (!lista[i + 1]) return null;
+      const d = lista[i][campo] - lista[i + 1][campo];
+      const texto = peso ? `${Math.abs(Math.round(d * 1000))} g` : `${numero(parseFloat(Math.abs(d).toFixed(1)))} cm`;
+      return { sinal: d < 0 ? '-' : '+', palavra: d < 0 ? 'Menos' : 'Mais', texto };
+    };
+    const ultima = diferenca(0);
+    const desde = () => {
+      const atual = parseDate(lista[0].data);
+      const antes = parseDate(lista[1].data);
+      return format(atual, 'yyyy-MM') === format(antes, 'yyyy-MM') ? format(antes, 'dd/MM') : format(antes, 'MMMM', { locale: ptBR });
+    };
+    const recentes = lista.slice(0, 6).reverse();
+    const meses = new Set(recentes.map((r) => format(parseDate(r.data), 'yyyy-MM')));
+    const pontos = recentes.map((r) => ({
+      valor: r[campo],
+      legenda: format(parseDate(r.data), meses.size === recentes.length ? 'MMM' : 'dd/MM', { locale: ptBR }),
+    }));
+
+    return (
+      <div className="m-pagina">
+        <div className={`m-pc m-tint m-hero m-baixo ${peso ? 'm-pink' : 'm-sky'}`}>
+          <div>
+            <h3 className="m-t">{peso ? 'Último peso' : 'Última altura'}</h3>
+            <div className="m-big">{lista[0] ? numero(lista[0][campo]) : '--'}<small>{unidade}</small></div>
+            <p className="m-sub">{ultima ? `${ultima.palavra} ${ultima.texto} desde ${desde()}` : lista[0] ? 'Primeiro registo' : 'Sem registos ainda'}</p>
+          </div>
+        </div>
+
+        <div className="m-pc m-grafico">
+          <h2 className="m-h2">Evolução</h2>
+          <Curva pontos={pontos} cor={peso ? '#c9557f' : '#3b85bf'} />
+        </div>
+
+        <Seccao titulo="Registos">
+          <Botao pequeno onClick={peso ? abrirCriacaoPeso : abrirCriacaoAltura}>{peso ? 'Novo peso' : 'Nova altura'}</Botao>
+        </Seccao>
+        {lista.length > 0 && (
+          <Lista>
+            {lista.map((r, i) => {
+              const d = diferenca(i);
+              return (
+                <Item
+                  key={r.id}
+                  a={format(parseDate(r.data), 'd')}
+                  b={format(parseDate(r.data), 'MMM', { locale: ptBR })}
+                  titulo={`${numero(r[campo])} ${unidade}`}
+                  detalhe={format(parseDate(r.data), "d 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                  onClick={() => (peso ? abrirEdicaoPeso(r) : abrirEdicaoAltura(r))}
+                  fim={d && <span className="m-tag">{d.sinal}{d.texto}</span>}
+                />
+              );
+            })}
+          </Lista>
+        )}
+        {janelas}
+      </div>
+    );
+  }
+
   return (
     <div className="page-container">
 
@@ -211,14 +470,6 @@ const Peso = ({ subTab = 'peso' }) => {
               Novo Peso
             </button>
           </div>
-
-          {processedRegistos.length > 0 && (
-            <div className="so-novo destaque-medida">
-              <span>Último peso</span>
-              <b>{String(processedRegistos[0].peso).replace('.', ',')} kg</b>
-              {processedRegistos.length > 1 && <small>{`${processedRegistos[0].peso >= processedRegistos[1].peso ? 'Mais' : 'Menos'} ${Math.abs(Math.round((processedRegistos[0].peso - processedRegistos[1].peso) * 1000))} g`} desde o registo anterior</small>}
-            </div>
-          )}
 
           {/* Weight Chart Card */}
           <div className="glass-card mb-4" style={{ padding: '1.25rem 1rem 0.5rem' }}>
@@ -316,14 +567,6 @@ const Peso = ({ subTab = 'peso' }) => {
             </button>
           </div>
 
-          {processedAlturas.length > 0 && (
-            <div className="so-novo destaque-medida altura">
-              <span>Última altura</span>
-              <b>{String(processedAlturas[0].altura).replace('.', ',')} cm</b>
-              {processedAlturas.length > 1 && <small>{`${processedAlturas[0].altura >= processedAlturas[1].altura ? 'Mais' : 'Menos'} ${String(parseFloat(Math.abs(processedAlturas[0].altura - processedAlturas[1].altura).toFixed(1))).replace('.', ',')} cm`} desde o registo anterior</small>}
-            </div>
-          )}
-
           {/* Height Chart Card */}
           <div className="glass-card mb-4" style={{ padding: '1.25rem 1rem 0.5rem' }}>
             <HeightChart chartData={chartDataAltura} />
@@ -407,179 +650,7 @@ const Peso = ({ subTab = 'peso' }) => {
         </>
       )}
 
-      {/* ─── ADD / EDIT WEIGHT MODAL ─── */}
-      {adicionando && (
-        <div className="modal-overlay" onClick={() => setAdicionando(false)}>
-          <div className="modal-card" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title-group">
-                <div className="modal-icon-badge">
-                  <Scale size={22} />
-                </div>
-                <div>
-                  <h3 className="modal-title">{editandoId ? 'Editar Pesagem' : 'Registar Nova Pesagem'}</h3>
-                  <p className="modal-subtitle">Registe o peso atual da Sofia em kg</p>
-                </div>
-              </div>
-              <button className="btn-icon" onClick={() => setAdicionando(false)}>
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={adicionarRegistoPeso} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div className="input-group">
-                <label className="input-label">Data da Pesagem</label>
-                <input
-                  type="date"
-                  className="input-field"
-                  value={novaData}
-                  onChange={(e) => setNovaData(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="input-group">
-                <label className="input-label">Peso (kg)</label>
-                <input
-                  type="number"
-                  step="0.001"
-                  min="0"
-                  className="input-field"
-                  placeholder="Ex: 3.450"
-                  value={novoPeso}
-                  onChange={(e) => setNovoPeso(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="form-actions">
-                <button type="button" className="btn-outline" onClick={() => setAdicionando(false)}>
-                  Cancelar
-                </button>
-                <button type="submit" className="btn-primary">
-                  {editandoId ? 'Guardar Alterações' : 'Adicionar Peso'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ─── ADD / EDIT HEIGHT MODAL ─── */}
-      {adicionandoAltura && (
-        <div className="modal-overlay" onClick={() => setAdicionandoAltura(false)}>
-          <div className="modal-card" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title-group">
-                <div className="modal-icon-badge" style={{ background: 'rgba(139,92,246,0.12)', color: '#8B5CF6' }}>
-                  <Ruler size={22} />
-                </div>
-                <div>
-                  <h3 className="modal-title">{editandoIdAltura ? 'Editar Medição' : 'Registar Nova Altura'}</h3>
-                  <p className="modal-subtitle">Registe a altura atual da Sofia em centímetros (cm)</p>
-                </div>
-              </div>
-              <button className="btn-icon" onClick={() => setAdicionandoAltura(false)}>
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={adicionarRegistoAltura} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div className="input-group">
-                <label className="input-label">Data da Medição</label>
-                <input
-                  type="date"
-                  className="input-field"
-                  value={novaDataAltura}
-                  onChange={(e) => setNovaDataAltura(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="input-group">
-                <label className="input-label">Altura (cm)</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  className="input-field"
-                  placeholder="Ex: 54.5"
-                  value={novaAlturaVal}
-                  onChange={(e) => setNovaAlturaVal(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="form-actions">
-                <button type="button" className="btn-outline" onClick={() => setAdicionandoAltura(false)}>
-                  Cancelar
-                </button>
-                <button type="submit" className="btn-primary" style={{ background: 'linear-gradient(135deg, #8B5CF6, #EC4899)' }}>
-                  {editandoIdAltura ? 'Guardar Alterações' : 'Adicionar Altura'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ─── DELETE WEIGHT CONFIRMATION MODAL ─── */}
-      {confirmarDelete && (
-        <div className="modal-overlay" onClick={() => setConfirmarDelete(null)}>
-          <div className="modal-card" style={{ maxWidth: '400px', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
-            <div style={{ width: '52px', height: '52px', borderRadius: '16px', background: 'rgba(239,68,68,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.5rem' }}>
-              <AlertTriangle size={26} color="#ef4444" />
-            </div>
-            <div>
-              <h3 style={{ margin: '0 0 0.35rem', fontSize: '1.15rem', fontWeight: 800 }}>Remover Pesagem?</h3>
-              <p style={{ color: 'var(--color-text-light)', fontSize: '0.86rem', margin: 0 }}>
-                Este registo de peso será apagado do gráfico e histórico.
-              </p>
-            </div>
-            <div className="form-actions" style={{ marginTop: '0.5rem' }}>
-              <button className="btn-outline" onClick={() => setConfirmarDelete(null)}>
-                <X size={16} /> Cancelar
-              </button>
-              <button
-                className="btn-primary"
-                style={{ background: '#ef4444', borderColor: '#ef4444', boxShadow: '0 4px 14px rgba(239,68,68,0.35)' }}
-                onClick={removerRegistoPeso}
-              >
-                <Trash2 size={16} /> Remover
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ─── DELETE HEIGHT CONFIRMATION MODAL ─── */}
-      {confirmarDeleteAltura && (
-        <div className="modal-overlay" onClick={() => setConfirmarDeleteAltura(null)}>
-          <div className="modal-card" style={{ maxWidth: '400px', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
-            <div style={{ width: '52px', height: '52px', borderRadius: '16px', background: 'rgba(239,68,68,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.5rem' }}>
-              <AlertTriangle size={26} color="#ef4444" />
-            </div>
-            <div>
-              <h3 style={{ margin: '0 0 0.35rem', fontSize: '1.15rem', fontWeight: 800 }}>Remover Altura?</h3>
-              <p style={{ color: 'var(--color-text-light)', fontSize: '0.86rem', margin: 0 }}>
-                Este registo de altura será apagado do histórico.
-              </p>
-            </div>
-            <div className="form-actions" style={{ marginTop: '0.5rem' }}>
-              <button className="btn-outline" onClick={() => setConfirmarDeleteAltura(null)}>
-                <X size={16} /> Cancelar
-              </button>
-              <button
-                className="btn-primary"
-                style={{ background: '#ef4444', borderColor: '#ef4444', boxShadow: '0 4px 14px rgba(239,68,68,0.35)' }}
-                onClick={removerRegistoAltura}
-              >
-                <Trash2 size={16} /> Remover
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {janelas}
     </div>
   );
 };

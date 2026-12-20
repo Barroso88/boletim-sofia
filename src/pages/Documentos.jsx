@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { Plus, Pencil, Save, Trash2, X, Copy, Check, CreditCard, FolderHeart, Droplet, AlertTriangle, ChevronUp, ChevronDown, GripVertical, FileText, Upload, Image as ImageIcon, File, Download, Lock, Eye, EyeOff } from 'lucide-react';
 import { api } from '../services/api';
 import './Documentos.css';
+import { useNovo } from '../components/novo/useNovo';
+import { Separadores, Botao, Lista, Item } from '../components/novo/Pecas';
 
 const defaultDocs = [
   { id: 1, titulo: 'NIF', numero: '', type: 'tax' },
@@ -35,6 +37,7 @@ const hexToRgb = (hex) => {
 };
 
 const Documentos = () => {
+  const novo = useNovo();
   const [documentos, setDocumentos] = useState([]);
   const [editDoc, setEditDoc] = useState(null);
   const [editTitulo, setEditTitulo] = useState('');
@@ -337,8 +340,37 @@ const Documentos = () => {
   const isBlood = (doc) => getDocType(doc) === 'blood';
   const totalPreenchidos = documentos.filter(d => d.numero && d.numero.trim() !== '').length;
 
+  const abrirNovo = {
+    text: ['Adicionar documento', () => setAdicionandoNovo(true)],
+    scans: ['Nova categoria', () => setAdicionandoCat(true)],
+    acessos: ['Novo acesso', () => { setEditAcessoId(null); setAcessoTitulo(''); setAcessoUsername(''); setAcessoPassword(''); setAdicionandoAcesso(true); }],
+  }[activeSubTab] || ['Adicionar documento', () => setAdicionandoNovo(true)];
+
+  const topoNovo = (
+    <>
+      <Separadores atual={activeSubTab} onMudar={setActiveSubTab}
+        lista={[['text', 'Números', FileText], ['scans', 'Digitalizações', ImageIcon], ['acessos', 'Acessos', Lock]]} />
+      <div className="m-espaco"><Botao onClick={abrirNovo[1]}>{abrirNovo[0]}</Botao></div>
+    </>
+  );
+
+  const listaNova = (
+    <Lista>
+      {documentos.map((doc) => (
+        <Item key={doc.id} selo={getDocIcon(doc)} titulo={doc.titulo} detalhe={doc.numero || 'Não preenchido'} onClick={() => abrirEdicao(doc)}
+          fim={doc.numero?.trim() ? (
+            <button type="button" className="m-redondo" onClick={() => copiarParaClipboard(doc.numero, doc.id)} aria-label={`Copiar ${doc.titulo}`}>
+              {copiadoId === doc.id ? <Check size={16} /> : <Copy size={16} />}
+            </button>
+          ) : null} />
+      ))}
+    </Lista>
+  );
+
   return (
     <div className="page-container">
+      {novo ? topoNovo : (
+        <>
       {/* Header */}
       <div className="flex-between mb-4 flex-wrap gap-3">
         <div>
@@ -403,7 +435,10 @@ const Documentos = () => {
         </button>
       </div>
 
-      {activeSubTab === 'text' && (
+        </>
+      )}
+
+      {activeSubTab === 'text' && (novo ? listaNova : (
       <div className="executive-list-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '2rem' }}>
             {documentos.map((doc, index) => {
               const isPreenchido = doc.numero && doc.numero.trim() !== '';
@@ -469,8 +504,8 @@ const Documentos = () => {
               );
             })}
       </div>
-      )}
-      
+      ))}
+
       {activeSubTab === 'scans' && (
       <div className="scans-container">
         {categorias.length === 0 ? (
@@ -701,6 +736,11 @@ const Documentos = () => {
                 )}
               </div>
 
+              {novo && (
+                <button type="button" className="m-mole" onClick={() => { setConfirmarDelete(editDoc.id); setEditDoc(null); }}>
+                  <Trash2 size={17} /> Apagar este documento
+                </button>
+              )}
               <div className="form-actions">
                 <button className="btn-outline" onClick={() => setEditDoc(null)}>
                   <X size={16} /> Cancelar

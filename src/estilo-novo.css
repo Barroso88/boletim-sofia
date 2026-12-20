@@ -106,13 +106,6 @@ body.estilo-novo .a-seguir .autocolante b { font: 800 20px/1 "Baloo 2", sans-ser
 body.estilo-novo .a-seguir small { display: block; font-size: 13px; color: var(--color-text-light); }
 body.estilo-novo .a-seguir .autocolante small { color: inherit; font-size: 11px; font-weight: 700; }
 
-/* saúde: a última medida em destaque */
-body.estilo-novo .destaque-medida { display: block; margin-bottom: 26px; padding: 20px; border-radius: 36px; background: linear-gradient(165deg, #fff3f6, #fbd5e0); box-shadow: inset 0 2px 0 #fff, 0 7px 0 #efbccd, 0 24px 32px -18px rgba(166,60,102,.55); color: #3a2033; }
-body.estilo-novo .destaque-medida.altura { background: linear-gradient(165deg, #f0f9ff, #cfe8fa); box-shadow: inset 0 2px 0 #fff, 0 7px 0 #a9d0ee, 0 24px 32px -18px rgba(40,100,160,.55); }
-body.estilo-novo .destaque-medida span { display: block; font: 700 1.5rem "Cormorant Garamond", serif; }
-body.estilo-novo .destaque-medida b { display: block; font: 800 3.2rem/1.1 "Baloo 2", sans-serif; color: #a63c66; }
-body.estilo-novo .destaque-medida.altura b { color: #22699f; }
-body.estilo-novo .destaque-medida small { font-size: .95rem; color: #80647a; }
 
 /* perfil: campos em grupos */
 body.estilo-novo .perfil-form { padding: 1.4rem; }

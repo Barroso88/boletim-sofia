@@ -3,6 +3,8 @@ import { RefreshCw, Mic, Smartphone, Home } from 'lucide-react';
 import { api } from '../services/api';
 import Quem from '../components/Quem';
 import './HistoricoRegistos.css';
+import { useNovo } from '../components/novo/useNovo';
+import { Seccao, Botao, Lista, Item } from '../components/novo/Pecas';
 
 const DIA = new Intl.DateTimeFormat('pt-PT', { timeZone: 'Europe/Lisbon', weekday: 'long', day: 'numeric', month: 'long' });
 const DIA_CHAVE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' });
@@ -25,6 +27,7 @@ const iconeDaOrigem = (origem) => {
 // Separador "Histórico" do Perfil: o que foi registado, corrigido ou apagado, quem e donde veio,
 // e (quando veio por voz) a frase que o assistente percebeu.
 const HistoricoRegistos = () => {
+  const novo = useNovo();
   const [linhas, setLinhas] = useState(null);
   const [erro, setErro] = useState(false);
   const [aCarregar, setACarregar] = useState(false);
@@ -66,6 +69,34 @@ const HistoricoRegistos = () => {
     }
     grupo.itens.push({ ...linha, hora: HORA.format(quando) });
   });
+
+  if (novo) {
+    return (
+      <>
+        <div className="m-espaco"><Botao icone={RefreshCw} onClick={atualizar} disabled={aCarregar}>{aCarregar ? 'A atualizar…' : 'Atualizar'}</Botao></div>
+        {erro && <Lista><Item selo="!" titulo="Não foi possível carregar o histórico" detalhe="Verifica a ligação e toca em Atualizar" /></Lista>}
+        {!erro && linhas && linhas.length === 0 && <Lista><Item selo="–" titulo="Ainda não há histórico" detalhe="Os próximos registos aparecem aqui" /></Lista>}
+        {dias.map((dia) => (
+          <section key={dia.chave}>
+            <Seccao titulo={dia.titulo} />
+            <Lista>
+              {dia.itens.map((item) => (
+                <Item key={item.id} a={item.hora.slice(0, 2)} b={`h${item.hora.slice(3, 5)}`}
+                  titulo={`${ACOES[item.acao] || item.acao} ${item.tipo ? item.tipo.toLowerCase() : ''}`}
+                  detalhe={(
+                    <>
+                      {item.detalhe ? `${item.detalhe} · ` : ''}{item.origem || 'App'}
+                      <Quem nome={item.quem} />
+                      {item.frase && <em className="m-frase">Ouvi: «{item.frase}»</em>}
+                    </>
+                  )} />
+              ))}
+            </Lista>
+          </section>
+        ))}
+      </>
+    );
+  }
 
   return (
     <div className="page-container hist-pagina">

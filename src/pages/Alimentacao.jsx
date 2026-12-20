@@ -6,6 +6,8 @@ import AlimentosTab from '../components/AlimentosTab';
 import './Leite.css';
 import './Peso.css';
 import './Alimentacao.css';
+import { useNovo } from '../components/novo/useNovo';
+import { Titulo, Separadores } from '../components/novo/Pecas';
 
 const SEPARADORES = ['plano', 'legumes', 'fruta', 'indicacoes'];
 const CHAVE = 'alimentacao_active_tab';
@@ -18,9 +20,25 @@ const Alimentacao = () => {
     return SEPARADORES.includes(guardado) ? guardado : 'plano';
   });
 
+  const novo = useNovo();
+
   useEffect(() => {
     sessionStorage.setItem(CHAVE, subTab);
   }, [subTab]);
+
+  if (novo) {
+    return (
+      <div className="m-pagina">
+        <Titulo titulo="Alimentação" sub={SUBTITULOS[subTab]} />
+        <Separadores atual={subTab} onMudar={setSubTab}
+          lista={[['plano', 'Plano', Utensils], ['legumes', 'Legumes', Carrot], ['fruta', 'Fruta', Apple], ['indicacoes', 'Indicações', ListChecks]]} />
+        {subTab === 'plano' && <PlanoAlimentar />}
+        {subTab === 'legumes' && <AlimentosTab key="legume" tipo="legume" />}
+        {subTab === 'fruta' && <AlimentosTab key="fruta" tipo="fruta" />}
+        {subTab === 'indicacoes' && <Indicacoes />}
+      </div>
+    );
+  }
 
   return (
     <div className="page-container leite-container">

@@ -5,6 +5,8 @@ import { carregarTodasAsFontes } from '../services/fontes';
 import { PESSOAS, getQuem, setQuem } from '../services/quem';
 import { getDesenhoInicio, setDesenhoInicio, getCorCabecalho, setCorCabecalho, CORES_CABECALHO } from '../services/desenho';
 import './Definicoes.css';
+import { useNovo } from '../components/novo/useNovo';
+import { Titulo } from '../components/novo/Pecas';
 
 const BABY_THEMES = [
   { id: 'baby-clouds', name: 'Nuvem & Estrelas ☁️', primary: '#0284C7', secondary: '#818CF8', bg: '#F0F9FF', tag: 'Elementos no fundo' },
@@ -42,6 +44,7 @@ const HEADER_FONTS = [
 ];
 
 const Definicoes = () => {
+  const novo = useNovo();
   const [activeTheme, setActiveTheme] = useState('rosegold');
   const [headerPattern, setHeaderPattern] = useState('/cabecalho.jpg');
   const [headerFont, setHeaderFont] = useState("'Sweet Cucumber Mocktail', cursive");
@@ -142,12 +145,14 @@ const Definicoes = () => {
   };
 
   return (
-    <div className="page-container">
+    <div className={novo ? 'm-pagina m-definicoes' : 'page-container'}>
+      {novo ? <Titulo titulo="Definições" sub="A app à tua maneira" /> : (
       <div className="flex-between mb-4">
         <h2 className="h2 text-gradient" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <Settings size={32} color="var(--color-primary)" /> Definições
         </h2>
       </div>
+      )}
 
       <div className="settings-grid" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
