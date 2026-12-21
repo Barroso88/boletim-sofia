@@ -1,6 +1,8 @@
 // API Service Layer for Boletim Sofia
 // Communicates with Express + PostgreSQL backend, with automatic fallback to localStorage if offline.
 
+import { avisarSono } from './sono.js';
+
 const API_BASE = '/api';
 
 // Helper fetch with timeout
@@ -547,6 +549,7 @@ export const api = {
     // Sort by hora_inicio descending
     list.sort((a, b) => b.hora_inicio.localeCompare(a.hora_inicio));
     localStorage.setItem(localKey, JSON.stringify(list));
+    avisarSono();
 
     await fetchWithFallback(`${API_BASE}/sonos`, {
       method: 'POST',
@@ -560,6 +563,7 @@ export const api = {
     if (saved) {
       const list = JSON.parse(saved).filter(r => r.id !== id);
       localStorage.setItem(localKey, JSON.stringify(list));
+      avisarSono();
     }
     fetchWithFallback(`${API_BASE}/sonos/${id}`, { method: 'DELETE' });
   },

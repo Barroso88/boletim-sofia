@@ -5,6 +5,8 @@ import Inicio from './pages/Inicio';
 import Pagina from './components/Pagina';
 import ErroPagina from './components/ErroPagina';
 import { aplicarTema } from './services/natal';
+import { api } from './services/api';
+import { estaADormir, setADormir, EVENTO_SONO } from './services/sono';
 import { ORDEM_PREPARACAO, preCarregar, recarregarSeFicheiroEmFalta } from './services/paginas';
 
 // "Marcos" vive agora dentro de Registos; os favoritos antigos de /marcos continuam a funcionar
@@ -52,6 +54,31 @@ function Rotas() {
 function App() {
   useEffect(() => {
     aplicarTema();
+  }, []);
+
+  // A app fica escura enquanto a Sofia dorme: vê os sonos ao abrir, ao voltar à app, de minuto a minuto e a cada registo
+  useEffect(() => {
+    const aplicar = (sonos) => {
+      if (setADormir(estaADormir(sonos))) aplicarTema();
+    };
+    const doLocal = () => {
+      try {
+        aplicar(JSON.parse(localStorage.getItem('sofia_sonos') || '[]'));
+      } catch {
+        // registo local ilegível: não muda nada
+      }
+    };
+    const doServidor = () => api.getSonos().then(aplicar).catch(() => {});
+    const aoVoltar = () => { if (document.visibilityState === 'visible') doServidor(); };
+    doServidor();
+    const relogio = window.setInterval(doLocal, 60000);
+    window.addEventListener(EVENTO_SONO, doLocal);
+    document.addEventListener('visibilitychange', aoVoltar);
+    return () => {
+      window.clearInterval(relogio);
+      window.removeEventListener(EVENTO_SONO, doLocal);
+      document.removeEventListener('visibilitychange', aoVoltar);
+    };
   }, []);
 
   // Depois de uma atualização, ficheiros antigos deixam de existir: recarrega uma vez para apanhar a versão nova
