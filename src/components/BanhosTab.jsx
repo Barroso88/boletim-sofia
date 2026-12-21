@@ -9,14 +9,14 @@ import Quem from './Quem';
 import banhoIcon from '../assets/icons/baby-bath.svg';
 import bebeBanhoImg from '../assets/inicio/bebe-banho.png';
 import { useNovo } from './novo/useNovo';
-import { Seccao, Botao, Lista, Item, Resumo } from './novo/Pecas';
+import { Seccao, Botao, Lista, Item, Resumo, Acoes } from './novo/Pecas';
 import { trazerParaVista } from './novo/vista';
 
 // Separador "Banhos" da página de Registos. `data` é o dia escolhido (yyyy-MM-dd).
 const BanhosTab = ({ data }) => {
   const novo = useNovo();
   const [registos, setRegistos] = useState([]);
-  const [aAdicionar, setAAdicionar] = useState(false);
+  const [aAdicionar, setAAdicionar] = useState(() => sessionStorage.getItem('registo_abrir') === 'banhos');
   const [editandoId, setEditandoId] = useState(null);
   const [hora, setHora] = useState(() => format(new Date(), 'HH:mm'));
   const [aConfirmar, setAConfirmar] = useState(null);
@@ -100,11 +100,17 @@ const BanhosTab = ({ data }) => {
           {aAdicionar ? <div ref={trazerParaVista}>{formBanho}</div> : <Botao onClick={() => abrirFormulario(null)}>Registar banho</Botao>}
         </div>
         <Seccao titulo="Banhos registados" cor="#22699f" />
-        <Lista>
+        <Lista cor="m-sky">
           {doDia.length === 0 && <Item selo="–" titulo="Sem banhos neste dia" />}
           {doDia.map((r) => (
             <Item key={r.id} a={format(parseISO(r.data), 'd')} b={format(parseISO(r.data), 'MMM', { locale: ptBR })} titulo="Banho"
-              detalhe={<>{r.hora}<Quem nome={r.quem} /></>} onClick={() => abrirFormulario(r)} />
+              detalhe={<>{r.hora}<Quem nome={r.quem} /></>} onClick={() => abrirFormulario(r)}
+              fim={aConfirmar === r.id ? (
+                <span className="m-acoes">
+                  <button type="button" className="m-tag m-espera" onClick={() => setAConfirmar(null)}>Manter</button>
+                  <button type="button" className="m-tag m-nao" onClick={() => apagar(r.id)}>Apagar</button>
+                </span>
+              ) : <Acoes onEditar={() => abrirFormulario(r)} onApagar={() => setAConfirmar(r.id)} />} />
           ))}
         </Lista>
       </>

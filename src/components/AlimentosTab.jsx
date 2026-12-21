@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Plus, Pencil, Trash2, Check, X, Hourglass } from 'lucide-react';
 import { format } from 'date-fns';
 import { api } from '../services/api';
-import { agruparAlimentos, mudarEstado, ESTADOS, ROTULOS_ESTADO, GRUPOS_LEGUMES, GRUPOS_FRUTA } from '../services/alimentos';
+import { agruparAlimentos, mudarEstado, ESTADOS, ROTULOS_ESTADO, ICONES_ALIMENTOS, GRUPOS_LEGUMES, GRUPOS_FRUTA } from '../services/alimentos';
 import { agoraEmLisboa } from '../services/alimentacao';
 import AlimentoIcone from './AlimentoIcone';
 import '../pages/Leite.css';
@@ -62,6 +62,7 @@ const AlimentosTab = ({ tipo }) => {
       nome,
       grupo: formulario.grupo.trim() || null,
       notas: formulario.notas.trim() || null,
+      icone: formulario.icone || null,
     });
     setFormulario(null);
   };
@@ -73,7 +74,7 @@ const AlimentosTab = ({ tipo }) => {
   };
 
   const abrir = (a) =>
-    setFormulario({ id: a ? a.id : null, nome: a ? a.nome : '', grupo: a ? a.grupo || '' : '', notas: a ? a.notas || '' : '' });
+    setFormulario({ id: a ? a.id : null, nome: a ? a.nome : '', grupo: a ? a.grupo || '' : '', notas: a ? a.notas || '' : '', icone: a ? a.icone || '' : '' });
   const mudar = (campo) => (e) => setFormulario((f) => ({ ...f, [campo]: e.target.value }));
 
   const formAdicionar = formulario && (
@@ -98,6 +99,20 @@ const AlimentosTab = ({ tipo }) => {
               <datalist id={`grupos-${tipo}`}>
                 {t.grupos.map((g) => <option key={g} value={g} />)}
               </datalist>
+            </div>
+          </div>
+          <div className="input-group">
+            <label className="input-label">Ícone</label>
+            <div className="alimento-escolha" role="radiogroup" aria-label="Ícone">
+              <button type="button" role="radio" aria-checked={!formulario.icone} className={!formulario.icone ? 'ativo' : ''} onClick={() => setFormulario((f) => ({ ...f, icone: '' }))}>
+                <span className="alimento-escolha-auto"><AlimentoIcone nome={formulario.nome} tipo={tipo} tamanho={30} /></span>
+                <small>Automático</small>
+              </button>
+              {ICONES_ALIMENTOS.map((chave) => (
+                <button key={chave} type="button" role="radio" aria-checked={formulario.icone === chave} aria-label={chave} className={formulario.icone === chave ? 'ativo' : ''} onClick={() => setFormulario((f) => ({ ...f, icone: chave }))}>
+                  <AlimentoIcone chave={chave} tipo={tipo} tamanho={30} />
+                </button>
+              ))}
             </div>
           </div>
           <div className="input-group">
@@ -137,7 +152,7 @@ const AlimentosTab = ({ tipo }) => {
               {itens.map((a) => (
                 <div key={a.id} className="m-pc m-comida">
                   <button type="button" className="m-comida-abrir" onClick={() => abrir(a)} aria-label={`Editar ${a.nome}`}>
-                    <span className="m-medalhao"><AlimentoIcone nome={a.nome} tipo={tipo} /></span>
+                    <span className="m-medalhao"><AlimentoIcone nome={a.nome} tipo={tipo} chave={a.icone} /></span>
                     <b>{a.nome}</b>
                     {a.notas && <small>{a.notas}</small>}
                   </button>

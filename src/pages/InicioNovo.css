@@ -176,3 +176,14 @@ html:not([data-theme="baby-natal"]) body.inicio-de-noite::before { background: l
 @media (prefers-reduced-motion: reduce) {
   .inicio *, .inicio *::before, .inicio *::after { animation: none !important; transition: none !important; }
 }
+
+/* botão Registar dentro de cada cartão */
+.inicio .botao-registar { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 8px 18px 8px 12px; border-radius: 99px; font: 800 15px "Baloo 2", sans-serif; color: #fff; background: linear-gradient(180deg, #ff86ab, #d65c8c); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4), 0 4px 0 #a63f6c, 0 10px 14px -8px rgba(160,50,100,.7); }
+.inicio .botao-registar::before { content: "+"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 800 18px/1 "Baloo 2", sans-serif; color: #c04c7c; background: #fff; }
+.inicio .botao-registar:active { translate: 0 3px; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4), 0 1px 0 #a63f6c; }
+.inicio .leite .botao-registar { background: linear-gradient(180deg, #ffb347, #e8892a); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4), 0 4px 0 #b3661a, 0 10px 14px -8px rgba(160,90,20,.7); }
+.inicio .muda .botao-registar { background: linear-gradient(180deg, #5db8f7, #2f86d1); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4), 0 4px 0 #1f5f9a, 0 10px 14px -8px rgba(30,90,150,.7); }
+.inicio .banho .botao-registar { background: linear-gradient(180deg, #4fd2c4, #22a597); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4), 0 4px 0 #177569, 0 10px 14px -8px rgba(20,110,100,.7); }
+
+/* Registar: mesma posição e tamanho nos 3 cartões (canto inferior esquerdo) */
+.inicio .cartao .botao-registar { position: absolute; left: 20px; bottom: 22px; z-index: 2; margin: 0; width: 124px; height: 44px; padding: 0 14px 0 8px; box-sizing: border-box; justify-content: flex-start; gap: 8px; white-space: nowrap; }

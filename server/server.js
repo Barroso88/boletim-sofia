@@ -279,6 +279,7 @@ async function setupTables() {
         data_estado TEXT,
         notas TEXT
       );
+      ALTER TABLE alimentos ADD COLUMN IF NOT EXISTS icone TEXT;
 
       CREATE TABLE IF NOT EXISTS acessos (
         id BIGINT PRIMARY KEY,
@@ -1625,10 +1626,13 @@ app.get('/api/alimentos', async (req, res) => {
 });
 
 app.post('/api/alimentos', async (req, res) => {
-  const { id, tipo, nome, grupo, estado, data_estado, notas } = req.body || {};
+  const { id, tipo, nome, grupo, estado, data_estado, notas, icone } = req.body || {};
   const recordId = id === undefined || id === null ? Date.now() : Number(id);
   if (!Number.isSafeInteger(recordId) || recordId <= 0) {
     return res.status(400).json({ error: 'id inválido' });
+  }
+  if (icone && !/^[a-z0-9-]{1,40}$/.test(String(icone))) {
+    return res.status(400).json({ error: 'ícone inválido' });
   }
   if (!TIPOS_ALIMENTO.includes(tipo) || !String(nome || '').trim()) {
     return res.status(400).json({ error: 'tipo (legume ou fruta) e nome são obrigatórios' });
@@ -1639,8 +1643,8 @@ app.post('/api/alimentos', async (req, res) => {
   }
   try {
     await pool.query(
-      'INSERT INTO alimentos (id, tipo, nome, grupo, estado, data_estado, notas) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO UPDATE SET tipo = $2, nome = $3, grupo = $4, estado = $5, data_estado = $6, notas = $7',
-      [recordId, tipo, String(nome).trim(), grupo || null, estadoFinal, data_estado || null, notas || null]
+      'INSERT INTO alimentos (id, tipo, nome, grupo, estado, data_estado, notas, icone) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (id) DO UPDATE SET tipo = $2, nome = $3, grupo = $4, estado = $5, data_estado = $6, notas = $7, icone = $8',
+      [recordId, tipo, String(nome).trim(), grupo || null, estadoFinal, data_estado || null, notas || null, icone || null]
     );
     res.json({ success: true, id: recordId });
   } catch (err) {

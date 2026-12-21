@@ -270,7 +270,7 @@ const Agenda = () => {
         <Lista>
           {eventosDoDiaSelecionado.length === 0
             ? <Item selo="–" titulo="Dia livre" detalhe="Sem marcações neste dia" />
-            : eventosDoDiaSelecionado.map((e) => linha(e, format(new Date(e.data), 'HH'), `h${format(new Date(e.data), 'mm')}`, e.notas ? `${e.tipo} · ${e.notas}` : e.tipo, () => abrirEdicao(e)))}
+            : eventosDoDiaSelecionado.map((e) => linha(e, format(new Date(e.data), 'HH:mm'), '', e.notas ? `${e.tipo} · ${e.notas}` : e.tipo, () => abrirEdicao(e)))}
         </Lista>
 
         {seguintes.length > 0 && (

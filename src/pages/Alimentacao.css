@@ -313,3 +313,9 @@
     min-width: 0;
   }
 }
+
+.alimento-escolha { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; max-height: 232px; overflow-y: auto; padding: 4px; }
+.alimento-escolha button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 6px; border-radius: 16px; border: 2px solid transparent; background: rgba(255, 255, 255, .85); box-shadow: 0 3px 0 rgba(160, 60, 100, .14); cursor: pointer; }
+.alimento-escolha button.ativo { border-color: #c0558b; background: #fde1e9; }
+.alimento-escolha button small { font-size: 9.5px; font-weight: 700; color: #6d4f68; }
+.alimento-escolha-auto { display: grid; place-items: center; height: 30px; }

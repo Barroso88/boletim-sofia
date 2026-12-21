@@ -5,10 +5,21 @@ import { ordenarPlano, semHoraValida, proximaRefeicao, agoraEmLisboa, periodoDoD
 import '../pages/Leite.css';
 import '../pages/Alimentacao.css';
 import { useNovo } from './novo/useNovo';
-import { Botao, Lista, Item } from './novo/Pecas';
+import { Botao, Lista, Item, Acoes } from './novo/Pecas';
+import MarcoIcone from './novo/MarcoIcone';
 import { trazerParaVista } from './novo/vista';
 
 const ICONES_PERIODO = { manha: Sunrise, meiaManha: Apple, almoco: Soup, lanche: Cookie, jantar: Utensils, noite: Moon, outro: Utensils };
+
+const CORES_PERIODO = {
+  manha: { a: '#e8923a', s: '#ffe9cf', r: '232, 146, 58', i: '🌅' },
+  meiaManha: { a: '#2fa36b', s: '#d8f5e4', r: '47, 163, 107', i: '🍎' },
+  almoco: { a: '#c0558b', s: '#fde1e9', r: '192, 85, 139', i: '🍲' },
+  lanche: { a: '#d9a21b', s: '#fff1c4', r: '217, 162, 27', i: '🍪' },
+  jantar: { a: '#7a5cc9', s: '#e9e0fb', r: '122, 92, 201', i: '🍽️' },
+  noite: { a: '#3b82f6', s: '#dbeafe', r: '59, 130, 246', i: '🌙' },
+  outro: { a: '#c0558b', s: '#fde1e9', r: '192, 85, 139', i: '🥄' },
+};
 
 const VAZIA = { id: null, hora: '12:00', nome: '', oferecer: '', notas: '' };
 
@@ -96,10 +107,9 @@ const PlanoAlimentar = () => {
   );
 
   if (novo) {
-    const cores = { manha: 'm-milk', meiaManha: 'm-mint', almoco: 'm-pink', lanche: 'm-sun', jantar: 'm-lilac', noite: 'm-sky', outro: 'm-pink' };
     return (
       <>
-        <div className="m-pc m-fase">
+        <div className="m-pc m-fase m-fase-hero">
           {aEditarFase ? (
             <form onSubmit={guardarFase} className="alim-fase-form">
               <input className="input-field" value={faseTexto} onChange={(e) => setFaseTexto(e.target.value)} placeholder="Ex.: 1.º passo – sopa de legumes" autoFocus />
@@ -108,7 +118,7 @@ const PlanoAlimentar = () => {
             </form>
           ) : (
             <button type="button" onClick={() => { setFaseTexto(fase); setAEditarFase(true); }} aria-label="Mudar de fase">
-              <span><strong>Fase atual:</strong> {fase || 'por definir'}</span>
+              <span><small>Fase atual</small><strong>{fase || 'por definir'}</strong></span>
               <Pencil size={16} />
             </button>
           )}
@@ -117,18 +127,27 @@ const PlanoAlimentar = () => {
           {formulario ? <div ref={trazerParaVista}>{formAdicionar}</div> : <Botao onClick={() => setFormulario({ ...VAZIA })}>Acrescentar refeição</Botao>}
         </div>
         {lista.length === 0 && <Lista><Item selo="–" titulo="Sem plano" detalhe="Acrescenta a primeira refeição" /></Lista>}
-        {lista.map((r) => (
-          <button type="button" key={r.id} className={`m-pc m-tint m-refeicao ${cores[periodoDoDia(r.hora)]}`}
-            onClick={() => setFormulario({ ...VAZIA, ...r, hora: r.hora || VAZIA.hora })}>
-            <span className="m-prato">{r.hora || '--:--'}</span>
-            <span>
-              <span className="m-t">{r.nome}</span>
-              {r.oferecer && <span className="m-desc">{r.oferecer}</span>}
-              {r.notas && <span className="m-desc m-nota">{r.notas}</span>}
-              {proxima?.refeicao.id === r.id && <span className="m-tag">{proxima.amanha ? 'próxima · amanhã' : 'próxima'}</span>}
-            </span>
-          </button>
-        ))}
+        <ol className="m-linha m-dia">
+          {lista.map((r) => {
+            const periodo = periodoDoDia(r.hora);
+            const cor = CORES_PERIODO[periodo] || CORES_PERIODO.outro;
+            const eProxima = proxima?.refeicao.id === r.id;
+            return (
+              <li key={r.id} className={`m-marco${eProxima ? ' m-proxima' : ''}`} style={{ '--acento': cor.a, '--suave': cor.s, '--rgb': cor.r }}>
+                <span className="m-medalha" aria-hidden="true"><MarcoIcone icone={cor.i} tamanho={40} /></span>
+                <div className="m-marco-cartao">
+                  <button type="button" className="m-marco-abrir" onClick={() => setFormulario({ ...VAZIA, ...r, hora: r.hora || VAZIA.hora })}>
+                    <small>{r.hora || '--:--'}{eProxima ? (proxima.amanha ? ' · próxima, amanhã' : ' · a próxima') : ''}</small>
+                    <strong>{r.nome}</strong>
+                    {r.oferecer && <span>{r.oferecer}</span>}
+                    {r.notas && <em>{r.notas}</em>}
+                  </button>
+                  <Acoes onEditar={() => setFormulario({ ...VAZIA, ...r, hora: r.hora || VAZIA.hora })} onApagar={() => { if (window.confirm('Apagar esta refeição?')) apagar(r.id); }} />
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </>
     );
   }

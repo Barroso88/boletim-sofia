@@ -55,9 +55,19 @@ const ICONES = {
   alface: 'leafy-green', 'couve-coracao': 'leafy-green', couve: 'leafy-green', espinafres: 'leafy-green',
   'feijao-verde': 'pea-pod', ervilhas: 'pea-pod', tomate: 'tomato',
   maca: 'red-apple', pera: 'pear', banana: 'banana', papaia: 'peach', manga: 'mango', abacate: 'avocado',
-  laranja: 'tangerine', tangerina: 'tangerine', kiwi: 'kiwi-fruit', morango: 'strawberry', melao: 'melon', uva: 'grapes',
+  laranja: 'tangerine', clementina: 'tangerine', nectarina: 'peach', pessego: 'peach',
+  ananas: 'pineapple', cereja: 'cherries', cerejas: 'cherries', melancia: 'watermelon', limao: 'lemon', mirtilo: 'blueberries', mirtilos: 'blueberries',
+  coco: 'coconut', milho: 'ear-of-corn', pimento: 'bell-pepper', 'pimento vermelho': 'bell-pepper', 'pimento verde': 'bell-pepper', 'pimento amarelo': 'bell-pepper',
+  cogumelo: 'mushroom', cogumelos: 'mushroom', azeitona: 'olive', castanha: 'chestnut', feijao: 'beans', 'feijao preto': 'beans', 'feijao frade': 'beans',
+  'maca verde': 'green-apple', amendoim: 'peanuts', piri: 'hot-pepper', malagueta: 'hot-pepper', tangerina: 'tangerine', kiwi: 'kiwi-fruit', morango: 'strawberry', melao: 'melon', uva: 'grapes',
 };
 
 const semAcentos = (texto) => String(texto || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
 export const chaveIcone = (nome) => ICONES[semAcentos(nome)] || null;
+
+// Todas as chaves de ícone disponíveis (ficheiros de src/assets/alimentos), sem repetições
+export const ICONES_ALIMENTOS = [...new Set([...Object.values(ICONES), 'pineapple', 'cherries', 'watermelon', 'lemon', 'blueberries', 'coconut', 'ear-of-corn', 'bell-pepper', 'mushroom', 'hot-pepper', 'olive', 'chestnut', 'beans', 'green-apple', 'peanuts'])];
+
+// O ícone escolhido à mão tem prioridade; senão, o do nome; senão, nenhum (ícone genérico)
+export const iconeDoAlimento = (alimento) => (alimento && alimento.icone) || chaveIcone(alimento && alimento.nome);
