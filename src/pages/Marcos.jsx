@@ -225,7 +225,7 @@ const Marcos = () => {
         <Separadores atual={activeTab} onMudar={setActiveTab} lista={[['timeline', 'Marcos', Star], ['saltos', 'Saltos', Brain], ['teeth', 'Dentes', Smile]]} />
         {activeTab === 'timeline' && (
           <>
-            <Lista>
+            <Lista cor="m-sun">
               {marcos.length === 0 && <Item selo="★" titulo="Ainda sem marcos" detalhe="Regista o primeiro momento especial" />}
               {marcos.map((m) => (
                 <Item key={m.id} selo={m.icone} titulo={m.titulo}

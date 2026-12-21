@@ -100,7 +100,7 @@ const BanhosTab = ({ data }) => {
           {aAdicionar ? <div ref={trazerParaVista}>{formBanho}</div> : <Botao onClick={() => abrirFormulario(null)}>Registar banho</Botao>}
         </div>
         <Seccao titulo="Banhos registados" cor="#22699f" />
-        <Lista>
+        <Lista cor="m-sky">
           {doDia.length === 0 && <Item selo="–" titulo="Sem banhos neste dia" />}
           {doDia.map((r) => (
             <Item key={r.id} a={format(parseISO(r.data), 'd')} b={format(parseISO(r.data), 'MMM', { locale: ptBR })} titulo="Banho"

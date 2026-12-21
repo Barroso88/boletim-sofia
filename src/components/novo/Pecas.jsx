@@ -35,7 +35,7 @@ export const Botao = ({ children, pequeno, icone: Icone = Plus, ...resto }) => (
   </button>
 );
 
-export const Lista = ({ children }) => <div className="m-pc m-lista">{children}</div>;
+export const Lista = ({ children, cor }) => <div className={`m-pc m-lista${cor ? ` m-cartoes ${cor}` : ""}`}>{children}</div>;
 
 // Linha com autocolante; se tiver onClick, a parte do texto é um botão
 export const Item = ({ a, b, selo, titulo, detalhe, fim, onClick }) => {

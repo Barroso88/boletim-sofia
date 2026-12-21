@@ -1191,7 +1191,7 @@ const Leite = () => {
             ]} />
             {adicionandoLeite ? formulario(true, formLeite) : <Botao onClick={abrirNovaMamada}>Registar mamada</Botao>}
             <Seccao titulo="Mamadas registadas" cor="#b8611c" />
-            <Lista>
+            <Lista cor="m-milk">
               {registosLeiteDoDia.length === 0 && <Item selo="–" titulo="Sem mamadas neste dia" />}
               {registosLeiteDoDia.map((r) => (
                 <Item key={r.id} a={horas(r)[0]} b={`h${horas(r)[1]}`} titulo="Mamada" detalhe={<>{r.hora}{quemFez(r.quem)}</>}
@@ -1210,7 +1210,7 @@ const Leite = () => {
             <Trio dados={[[countXixi + countCocoXixi, 'com xixi'], [countCoco + countCocoXixi, 'com cocó'], [registosFraldasDoDia[0]?.hora || '--', 'última']]} />
             {adicionandoFralda ? formulario(true, formFralda) : <Botao onClick={abrirNovaFralda}>Registar fralda</Botao>}
             <Seccao titulo="Fraldas registadas" cor="#2c7a52" />
-            <Lista>
+            <Lista cor="m-mint">
               {registosFraldasDoDia.length === 0 && <Item selo="–" titulo="Sem fraldas neste dia" />}
               {registosFraldasDoDia.map((r) => (
                 <Item key={r.id} selo={<img src={r.tipo === 'Xixi' ? xixiDesenhoImg : fraldaDesenhoImg} alt="" />}
@@ -1235,7 +1235,7 @@ const Leite = () => {
               <Botao icone={Moon} onClick={() => (aDormir ? terminarSono(aDormir) : abrirNovoSono())}>{aDormir ? 'Acordou' : 'Adormeceu'}</Botao>
             )}
             <Seccao titulo="Sonos registados" cor="#5b45a8" />
-            <Lista>
+            <Lista cor="m-lilac">
               {registosSonosDoDia.length === 0 && <Item selo="–" titulo="Sem sonos neste dia" />}
               {registosSonosDoDia.map((r) => (
                 <Item key={r.id} a={r.hora_inicio.split(':')[0]} b={`h${r.hora_inicio.split(':')[1]}`}
