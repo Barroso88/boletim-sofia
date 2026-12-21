@@ -4,8 +4,12 @@ import { differenceInWeeks, addWeeks, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { api } from '../services/api';
 import { SALTOS_DESENVOLVIMENTO } from '../data/saltos';
+import { useNovo } from './novo/useNovo';
+import MarcoIcone from './novo/MarcoIcone';
+import { Seccao } from './novo/Pecas';
 
 const SaltosTimeline = () => {
+  const novo = useNovo();
   const [dpp, setDpp] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -41,6 +45,53 @@ const SaltosTimeline = () => {
   const currentLeap = SALTOS_DESENVOLVIMENTO.find(
     salto => currentWeeks >= salto.startWeek && currentWeeks <= salto.endWeek
   );
+
+  if (novo) {
+    return (
+      <div className="m-saltos">
+        <div className={`m-pc m-tint m-hero ${currentLeap ? 'm-sky' : 'm-sun'}`}>
+          <div>
+            <h3 className="m-t">{currentLeap ? 'Fase de tempestade' : 'Fase de sol'}</h3>
+            <div className="m-big" style={{ fontSize: 30 }}>{currentWeeks}<small>.ª semana</small></div>
+            <p className="m-sub" style={{ margin: '6px 0 0' }}>
+              {currentLeap ? currentLeap.title : 'Semana calma para brincar e praticar o que já aprendeu.'}
+            </p>
+          </div>
+          <MarcoIcone icone={currentLeap ? '🌧' : '☀️'} tamanho={84} />
+        </div>
+
+        <Seccao titulo="Saltos de desenvolvimento" />
+        <ol className="m-linha">
+          {SALTOS_DESENVOLVIMENTO.map((salto) => {
+            const passado = currentWeeks > salto.endWeek;
+            const atual = currentWeeks >= salto.startWeek && currentWeeks <= salto.endWeek;
+            const cor = atual ? { a: '#3b82f6', s: '#dbeafe', r: '59, 130, 246' } : passado ? { a: '#94a3b8', s: '#eef2f6', r: '148, 163, 184' } : { a: '#c0558b', s: '#fde1e9', r: '192, 85, 139' };
+            return (
+              <li key={salto.id} className={`m-marco${passado ? ' m-passado' : ''}`} style={{ '--acento': cor.a, '--suave': cor.s, '--rgb': cor.r }}>
+                <span className="m-medalha" aria-hidden="true"><MarcoIcone icone="🧠" tamanho={40} /></span>
+                <div className="m-marco-cartao m-salto">
+                  <details open={atual}>
+                    <summary className="m-marco-abrir">
+                      <small>Semana {salto.startWeek} a {salto.endWeek}{atual ? ' · agora' : passado ? ' · passou' : ''}</small>
+                      <strong>Salto {salto.id}: {salto.title}</strong>
+                      <em>{format(addWeeks(dpp, salto.startWeek), 'd MMM', { locale: ptBR })} a {format(addWeeks(dpp, salto.endWeek), 'd MMM yyyy', { locale: ptBR })}</em>
+                    </summary>
+                    <div className="m-salto-corpo">
+                      <h5>Sinais da tempestade</h5>
+                      <ul>{salto.symptoms.map((x, i) => <li key={i}>{x}</li>)}</ul>
+                      <h5>Habilidades novas</h5>
+                      <ul>{salto.abilities.map((x, i) => <li key={i}>{x}</li>)}</ul>
+                      <p className="m-dica-salto"><b>Dica:</b> {salto.tips}</p>
+                    </div>
+                  </details>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    );
+  }
 
   return (
     <div className="saltos-container animate-fade-in" style={{ padding: '1rem 0' }}>
@@ -83,7 +134,6 @@ const SaltosTimeline = () => {
         {SALTOS_DESENVOLVIMENTO.map((salto, index) => {
           const isPast = currentWeeks > salto.endWeek;
           const isCurrent = currentWeeks >= salto.startWeek && currentWeeks <= salto.endWeek;
-          const isFuture = currentWeeks < salto.startWeek;
           
           let cardBg = 'rgba(255,255,255,0.8)';
           let borderColor = 'rgba(0,0,0,0.05)';

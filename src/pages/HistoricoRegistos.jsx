@@ -81,7 +81,7 @@ const HistoricoRegistos = () => {
             <Seccao titulo={dia.titulo} />
             <Lista>
               {dia.itens.map((item) => (
-                <Item key={item.id} a={item.hora.slice(0, 2)} b={`h${item.hora.slice(3, 5)}`}
+                <Item key={item.id} selo={<b className="m-hora">{item.hora.slice(0, 5)}</b>}
                   titulo={`${ACOES[item.acao] || item.acao} ${item.tipo ? item.tipo.toLowerCase() : ''}`}
                   detalhe={(
                     <>

@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Plus, Pencil, Trash2 } from 'lucide-react';
 import './pecas.css';
 
 // Peças do novo desenho, iguais às da maquete aprovada.
@@ -41,7 +41,7 @@ export const Lista = ({ children, cor }) => <div className={`m-pc m-lista${cor ?
 export const Item = ({ a, b, selo, titulo, detalhe, fim, onClick }) => {
   const corpo = (
     <>
-      <span className="m-st">{selo || <><b>{a}</b><span>{b}</span></>}</span>
+      <span className="m-st">{selo || <><b className={b === "" ? "m-hora" : undefined}>{a}</b><span>{b}</span></>}</span>
       <span className="m-texto">
         <strong>{titulo}</strong>
         {detalhe && <small>{detalhe}</small>}
@@ -95,4 +95,12 @@ export const Trio = ({ dados }) => (
       <div className="m-pc" key={legenda}><b>{valor}</b><span>{legenda}</span></div>
     ))}
   </div>
+);
+
+// Botões redondos de editar e apagar para a ponta de uma linha
+export const Acoes = ({ onEditar, onApagar }) => (
+  <span className="m-acoes">
+    <button type="button" className="m-redondo" onClick={onEditar} aria-label="Editar registo"><Pencil size={16} /></button>
+    <button type="button" className="m-redondo m-perigo" onClick={onApagar} aria-label="Apagar registo"><Trash2 size={16} /></button>
+  </span>
 );

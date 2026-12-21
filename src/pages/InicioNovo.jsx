@@ -155,6 +155,14 @@ const InicioNovo = () => {
     if (!certo) setErroCasa(true);
   };
 
+  // Botão Registar do cartão: abre o separador já com o formulário de novo registo aberto
+  const registar = (separador) => (e) => {
+    e.stopPropagation();
+    sessionStorage.setItem('registo_abrir', separador);
+    sessionStorage.setItem('leite_active_tab', separador);
+    navigate('/leite');
+  };
+
   const irPara = (separador) => () => {
     sessionStorage.setItem('leite_active_tab', separador);
     navigate('/leite');
@@ -271,6 +279,7 @@ const InicioNovo = () => {
                 <div className="ml">{mamada.quantidade_ml}<small>ml</small></div>
               </div>
             ) : <p className="vazio">Sem registos de leite</p>}
+            <button type="button" className="botao-registar" onClick={registar('leite')}>Registar</button>
           </div>
           <Biberao ml={mlHoje} cheio={cheio} />
         </article>
@@ -279,6 +288,7 @@ const InicioNovo = () => {
           <div>
             <h3>Última fralda</h3>
             {fralda ? <Tempo quando={momentoDe(fralda.data, fralda.hora, agora)} agora={agora} /> : <p className="vazio">Sem registos de fralda</p>}
+            <button type="button" className="botao-registar" onClick={registar('fraldas')}>Registar</button>
           </div>
           {desenhoFralda && (
             <figure>
@@ -303,6 +313,7 @@ const InicioNovo = () => {
         <article className="pecas cartao banho toca" onClick={irPara('banhos')}>
           <h3>Último banho</h3>
           {diaBanho ? <div className="desde">{diaBanho}</div> : <p className="vazio">Sem registos de banho</p>}
+          <button type="button" className="botao-registar" onClick={registar('banhos')}>Registar</button>
           <img src={bebeBanho} alt="" />
         </article>
 

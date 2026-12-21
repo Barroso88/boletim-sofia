@@ -146,3 +146,50 @@ body.estilo-novo .m-definicoes .natal-switch:not(.on) { box-shadow: inset 0 0 0 
 .m-cartoes .m-texto strong { color: #3a2033; }
 .m-cartoes .m-val { color: var(--f); }
 [data-theme="midnight"] body.estilo-novo .m-cartoes .m-texto small { color: #6b5265; }
+
+/* editar e apagar à direita de cada registo */
+.m-acoes { display: inline-flex; gap: 6px; margin-left: auto; flex: none; }
+.m-it > .m-abrir { flex: 1; min-width: 0; }
+body.estilo-novo .m-acoes .m-redondo { width: 36px; height: 36px; background: #fff; color: #8e2e55; box-shadow: 0 3px 0 var(--b, #e9c4d1); }
+body.estilo-novo .m-acoes .m-redondo.m-perigo { color: #c0392b; }
+.m-val + .m-acoes { margin-left: 8px; }
+.m-acoes .m-tag { min-height: 32px; border: 0; cursor: pointer; font-family: inherit; }
+.m-st b.m-hora { font: 800 15px/1 "Baloo 2", sans-serif; letter-spacing: -.2px; white-space: nowrap; }
+.m-st:has(.m-hora) { height: 46px; }
+
+/* marcos: linha do tempo */
+.m-linha { list-style: none; margin: 8px 0 0; padding: 0; position: relative; }
+.m-linha::before { content: ""; position: absolute; left: 33px; top: 30px; bottom: 30px; width: 3px; border-radius: 3px; background: linear-gradient(#e9a9bc, #f3c9a4, #c9b8ee); opacity: .75; }
+.m-marco { position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; }
+.m-medalha { flex: none; position: relative; z-index: 1; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; font-size: 32px; background: radial-gradient(circle at 35% 25%, #fff 0, var(--suave) 62%, color-mix(in srgb, var(--acento) 35%, #fff) 100%); box-shadow: 0 0 0 4px #fff, 0 0 0 6px color-mix(in srgb, var(--acento) 55%, #fff), 0 10px 18px -6px rgba(var(--rgb), .55); }
+.m-marco-cartao { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 8px; margin-top: 2px; padding: 14px 12px 14px 16px; border-radius: 24px; background: linear-gradient(165deg, #fffaf5, color-mix(in srgb, var(--suave) 70%, #fff)); box-shadow: inset 0 2px 0 #fff, 0 5px 0 color-mix(in srgb, var(--acento) 30%, #f1d8cf), 0 18px 24px -16px rgba(var(--rgb), .6); }
+.m-marco-cartao .m-acoes { flex-direction: column; margin-left: 0; }
+body.estilo-novo .m-marco-abrir { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; color: inherit; cursor: pointer; }
+.m-marco-abrir small { font: 700 11px Figtree, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--acento); }
+.m-marco-abrir strong { font: 700 22px/1.15 "Cormorant Garamond", Georgia, serif; color: #4a2038; }
+.m-marco-abrir span { font-size: 13.5px; color: #6d5566; }
+.m-marco-abrir em { font-size: 12px; font-style: normal; color: #9a8090; }
+.m-marco-cartao .m-acoes .m-redondo { width: 34px; height: 34px; box-shadow: 0 3px 0 color-mix(in srgb, var(--acento) 30%, #eed); }
+[data-theme="midnight"] body.estilo-novo .m-marco-abrir strong { color: #4a2038; }
+
+/* saltos */
+.m-passado { opacity: .72; }
+.m-salto details { width: 100%; }
+.m-salto summary { list-style: none; cursor: pointer; }
+.m-salto summary::-webkit-details-marker { display: none; }
+.m-salto summary::after { content: "Ver detalhes"; display: inline-block; margin-top: 6px; font: 700 12px Figtree, sans-serif; color: var(--acento); }
+.m-salto details[open] summary::after { content: "Fechar"; }
+.m-salto-corpo { margin-top: 10px; font-size: 13.5px; color: #5a4553; }
+.m-salto-corpo h5 { margin: 12px 0 4px; font: 700 14px "Baloo 2", sans-serif; color: var(--acento); }
+.m-salto-corpo ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+.m-dica-salto { margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.65); border: 1px dashed rgba(120,60,90,.25); }
+
+/* plano alimentar */
+.m-fase-hero { padding: 16px 18px; background: linear-gradient(160deg, #fff7ef, #fde7ee); box-shadow: inset 0 2px 0 #fff, 0 5px 0 #f0cfc8, 0 18px 24px -16px rgba(192, 85, 139, .5); }
+body.estilo-novo .m-fase-hero > button { font: 500 14px Figtree, sans-serif; }
+.m-fase-hero small { display: block; font: 700 11px Figtree, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #c0558b; }
+.m-fase-hero strong { font: 700 21px/1.2 "Cormorant Garamond", Georgia, serif; color: #4a2038; }
+.m-dia .m-marco-abrir small { font-size: 13px; }
+.m-dia .m-marco-abrir strong { font-size: 21px; }
+.m-proxima .m-marco-cartao { box-shadow: inset 0 2px 0 #fff, 0 0 0 2px var(--acento), 0 5px 0 color-mix(in srgb, var(--acento) 35%, #f1d8cf), 0 18px 24px -14px rgba(var(--rgb), .75); }
+.m-proxima .m-medalha { animation: none; }

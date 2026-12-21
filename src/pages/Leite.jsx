@@ -12,7 +12,7 @@ import bebeDormeImg from '../assets/inicio/bebe-dorme.png';
 import xixiDesenhoImg from '../assets/inicio/fralda-xixi.png';
 import { Baby, Bath } from 'lucide-react';
 import { useNovo } from '../components/novo/useNovo';
-import { Titulo, Separadores, Seccao, Botao, Lista, Item, Resumo, Trio } from '../components/novo/Pecas';
+import { Titulo, Separadores, Seccao, Botao, Lista, Item, Resumo, Trio, Acoes } from '../components/novo/Pecas';
 import { trazerParaVista } from '../components/novo/vista';
 import './Leite.css';
 import biberaoIcon from '../assets/icons/baby-bottle.png';
@@ -43,7 +43,7 @@ const Leite = () => {
   const novo = useNovo();
   const [registosLeite, setRegistosLeite] = useState([]);
   const [dataSelecionada, setDataSelecionada] = useState(format(new Date(), 'yyyy-MM-dd'));
-  const [adicionandoLeite, setAdicionandoLeite] = useState(false);
+  const [adicionandoLeite, setAdicionandoLeite] = useState(() => sessionStorage.getItem('registo_abrir') === 'leite');
   const [editandoIdLeite, setEditandoIdLeite] = useState(null);
   const [novaHoraLeite, setNovaHoraLeite] = useState(format(new Date(), 'HH:mm'));
   const [novaQuantidade, setNovaQuantidade] = useState(150);
@@ -51,7 +51,7 @@ const Leite = () => {
 
   // Fraldas State
   const [registosFraldas, setRegistosFraldas] = useState([]);
-  const [adicionandoFralda, setAdicionandoFralda] = useState(false);
+  const [adicionandoFralda, setAdicionandoFralda] = useState(() => sessionStorage.getItem('registo_abrir') === 'fraldas');
   const [editandoIdFralda, setEditandoIdFralda] = useState(null);
   const [novaHoraFralda, setNovaHoraFralda] = useState(format(new Date(), 'HH:mm'));
   const [tipoFraldaSelecionado, setTipoFraldaSelecionado] = useState('Xixi');
@@ -65,6 +65,8 @@ const Leite = () => {
   const [novaHoraFimSono, setNovaHoraFimSono] = useState('');
   const [novaDataSono, setNovaDataSono] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [mostrarRelatorioSonos, setMostrarRelatorioSonos] = useState(false);
+  // o formulário já foi aberto pelo botão Registar do Início; não reabrir mais tarde
+  useEffect(() => { sessionStorage.removeItem('registo_abrir'); }, []);
   useEffect(() => {
     api.getLeite().then(data => setRegistosLeite(data));
     api.getFraldas().then(data => setRegistosFraldas(data));
@@ -1194,8 +1196,8 @@ const Leite = () => {
             <Lista cor="m-milk">
               {registosLeiteDoDia.length === 0 && <Item selo="–" titulo="Sem mamadas neste dia" />}
               {registosLeiteDoDia.map((r) => (
-                <Item key={r.id} a={horas(r)[0]} b={`h${horas(r)[1]}`} titulo="Mamada" detalhe={<>{r.hora}{quemFez(r.quem)}</>}
-                  onClick={() => abrirEdicaoLeite(r)} fim={<span className="m-val">{r.quantidade_ml}<small>ml</small></span>} />
+                <Item key={r.id} selo={<b className="m-hora">{r.hora}</b>} titulo="Mamada" detalhe={quemFez(r.quem)}
+                  onClick={() => abrirEdicaoLeite(r)} fim={<><span className="m-val">{r.quantidade_ml}<small>ml</small></span><Acoes onEditar={() => abrirEdicaoLeite(r)} onApagar={() => setConfirmarDelete({ id: r.id, type: 'leite' })} /></>} />
               ))}
             </Lista>
             {relatorios(setMostrarRelatorioSemanal, 'das mamadas')}
@@ -1214,7 +1216,8 @@ const Leite = () => {
               {registosFraldasDoDia.length === 0 && <Item selo="–" titulo="Sem fraldas neste dia" />}
               {registosFraldasDoDia.map((r) => (
                 <Item key={r.id} selo={<img src={r.tipo === 'Xixi' ? xixiDesenhoImg : fraldaDesenhoImg} alt="" />}
-                  titulo={r.tipo === 'Cocó + Xixi' ? 'Xixi e cocó' : r.tipo} detalhe={<>{r.hora}{quemFez(r.quem)}</>} onClick={() => abrirEdicaoFralda(r)} />
+                  titulo={r.tipo === 'Cocó + Xixi' ? 'Xixi e cocó' : r.tipo} detalhe={<>{r.hora}{quemFez(r.quem)}</>} onClick={() => abrirEdicaoFralda(r)}
+                  fim={<Acoes onEditar={() => abrirEdicaoFralda(r)} onApagar={() => setConfirmarDelete({ id: r.id, type: 'fralda' })} />} />
               ))}
             </Lista>
             {relatorios(setMostrarRelatorioFraldas, 'das fraldas')}
@@ -1238,10 +1241,11 @@ const Leite = () => {
             <Lista cor="m-lilac">
               {registosSonosDoDia.length === 0 && <Item selo="–" titulo="Sem sonos neste dia" />}
               {registosSonosDoDia.map((r) => (
-                <Item key={r.id} a={r.hora_inicio.split(':')[0]} b={`h${r.hora_inicio.split(':')[1]}`}
+                <Item key={r.id} selo={<b className="m-hora">{r.hora_inicio}</b>}
                   titulo={r.hora_fim ? `${Math.floor(r.duracao_minutos / 60)}h ${r.duracao_minutos % 60} min` : 'A dormir…'}
-                  detalhe={<>{r.hora_fim ? `Das ${r.hora_inicio} às ${r.hora_fim}` : `Desde as ${r.hora_inicio}`}{r.is_split_end ? ' (de ontem)' : ''}{quemFez(r.quem)}</>}
-                  onClick={() => abrirEdicaoSono(r)} />
+                  detalhe={<>{r.hora_fim ? `Até às ${r.hora_fim}` : 'Ainda a dormir'}{r.is_split_end ? ' (de ontem)' : ''}{quemFez(r.quem)}</>}
+                  onClick={() => abrirEdicaoSono(r)}
+                  fim={<Acoes onEditar={() => abrirEdicaoSono(r)} onApagar={() => setConfirmarDelete({ id: r.id, type: 'sono' })} />} />
               ))}
             </Lista>
             {relatorios(setMostrarRelatorioSonos, 'dos sonos')}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { agruparAlimentos, mudarEstado, ESTADOS, chaveIcone } from '../src/services/alimentos.js';
+import { agruparAlimentos, mudarEstado, ESTADOS, chaveIcone, iconeDoAlimento, ICONES_ALIMENTOS } from '../src/services/alimentos.js';
 
 const lista = [
   { id: 1, nome: 'Cenoura', grupo: 'Cor de laranja', estado: 'a_experimentar' },
@@ -87,4 +87,25 @@ test('chaveIcone devolve null para o que não conhece', () => {
 test('chaveIcone conhece as frutas iniciais', () => {
   assert.deepEqual(['Maçã', 'Pera', 'Banana', 'Papaia', 'Manga', 'Abacate'].map(chaveIcone),
     ['red-apple', 'pear', 'banana', 'peach', 'mango', 'avocado']);
+});
+
+test('chaveIcone conhece mais frutas e legumes comuns', () => {
+  assert.equal(chaveIcone('Ananás'), 'pineapple');
+  assert.equal(chaveIcone('Melancia'), 'watermelon');
+  assert.equal(chaveIcone('Milho'), 'ear-of-corn');
+  assert.equal(chaveIcone('Cogumelos'), 'mushroom');
+  assert.equal(chaveIcone('Pimento vermelho'), 'bell-pepper');
+});
+
+test('iconeDoAlimento prefere o ícone escolhido e senão usa o do nome', () => {
+  assert.equal(iconeDoAlimento({ nome: 'Cenoura' }), 'carrot');
+  assert.equal(iconeDoAlimento({ nome: 'Cenoura', icone: 'pineapple' }), 'pineapple');
+  assert.equal(iconeDoAlimento({ nome: 'Fruta rara' }), null);
+  assert.equal(iconeDoAlimento({ nome: 'Fruta rara', icone: '' }), null);
+});
+
+test('ICONES_ALIMENTOS não repete chaves e inclui as do mapa de nomes', () => {
+  assert.equal(new Set(ICONES_ALIMENTOS).size, ICONES_ALIMENTOS.length);
+  assert.ok(ICONES_ALIMENTOS.includes('carrot'));
+  assert.ok(ICONES_ALIMENTOS.includes('pineapple'));
 });

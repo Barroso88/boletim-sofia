@@ -8,9 +8,10 @@ import { api } from '../services/api';
 import './Marcos.css';
 import { Brain, Smile } from 'lucide-react';
 import { useNovo } from '../components/novo/useNovo';
-import { Separadores, Botao, Lista, Item } from '../components/novo/Pecas';
+import MarcoIcone from '../components/novo/MarcoIcone';
+import { Separadores, Botao, Lista, Item, Acoes } from '../components/novo/Pecas';
 
-const ICONS = ['👶', '🌟', '👣', '🗣️', '🦷', '🍼', '🧸', '🎉', '✈️', '❤️', '🎂', '🏥', '💉', '🌈', '🐣', '👏'];
+const ICONS = ['👶', '🌟', '👣', '🗣️', '🦷', '🍼', '🧸', '🎉', '✈️', '❤️', '🎂', '🏥', '💉', '🌈', '🐣', '👏', '😊', '😂', '🥰', '🤱', '👪', '👵', '👴', '🚼', '🛁', '🥄', '🍎', '🥕', '🍌', '🥣', '💤', '🌙', '☀️', '🏠', '🚗', '🚶', '🧍', '🪑', '🤸', '🪀', '🎈', '🎁', '🎄', '🎃', '🐰', '🐻', '🦋', '🌸', '🌊', '🏖️', '🎵', '📖', '📸', '🧦', '👗', '🩺', '⭐', '🏆', '💐', '🕯️', '🎅', '⛄', '🤶', '❄️', '🦌'];
 
 const MARCO_COLORS = [
   { id: 'rose', name: 'Rosa Suave', bg: 'linear-gradient(135deg, rgba(254, 242, 242, 0.95), rgba(253, 226, 236, 0.95))', border: 'rgba(244, 63, 94, 0.25)', rgb: '244, 63, 94', accent: '#f43f5e', dotBg: '#ffe4e6' },
@@ -146,7 +147,7 @@ const Marcos = () => {
                         className={`emoji-btn ${novoIcone === ic ? 'selected' : ''}`}
                         onClick={() => setNovoIcone(ic)}
                       >
-                        {ic}
+                        {novo ? <MarcoIcone icone={ic} tamanho={30} /> : ic}
                       </button>
                     ))}
                   </div>
@@ -225,15 +226,28 @@ const Marcos = () => {
         <Separadores atual={activeTab} onMudar={setActiveTab} lista={[['timeline', 'Marcos', Star], ['saltos', 'Saltos', Brain], ['teeth', 'Dentes', Smile]]} />
         {activeTab === 'timeline' && (
           <>
-            <Lista cor="m-sun">
-              {marcos.length === 0 && <Item selo="★" titulo="Ainda sem marcos" detalhe="Regista o primeiro momento especial" />}
-              {marcos.map((m) => (
-                <Item key={m.id} selo={m.icone} titulo={m.titulo}
-                  detalhe={`${format(new Date(m.data), "d 'de' MMMM 'de' yyyy", { locale: ptBR })}${m.descricao ? ` · ${m.descricao}` : ''}`}
-                  onClick={() => abrirEdicao(m)}
-                  fim={<span className={`m-tag${new Date(m.data) > new Date() ? ' m-espera' : ''}`}>{new Date(m.data) > new Date() ? 'Em breve' : 'Feito'}</span>} />
-              ))}
-            </Lista>
+            {marcos.length === 0 && <Lista><Item selo="★" titulo="Ainda sem marcos" detalhe="Regista o primeiro momento especial" /></Lista>}
+            <ol className="m-linha">
+              {marcos.map((m, idx) => {
+                const cor = MARCO_COLORS.find((c) => c.id === m.cor) || MARCO_COLORS[idx % MARCO_COLORS.length];
+                const dia = new Date(m.data);
+                const futuro = dia > new Date();
+                return (
+                  <li key={m.id} className="m-marco" style={{ '--acento': cor.accent, '--suave': cor.dotBg, '--rgb': cor.rgb }}>
+                    <span className="m-medalha" aria-hidden="true"><MarcoIcone icone={m.icone} tamanho={40} /></span>
+                    <div className="m-marco-cartao">
+                      <button type="button" className="m-marco-abrir" onClick={() => abrirEdicao(m)}>
+                        <small>{format(dia, "d 'de' MMMM 'de' yyyy", { locale: ptBR })}{futuro ? ' · em breve' : ''}</small>
+                        <strong>{m.titulo}</strong>
+                        {m.descricao && <span>{m.descricao}</span>}
+                        <em>{formatDistanceToNow(dia, { addSuffix: true, locale: ptBR })}</em>
+                      </button>
+                      <Acoes onEditar={() => abrirEdicao(m)} onApagar={() => setConfirmarDelete(m.id)} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
             <div className="m-espaco"><Botao onClick={() => setAdicionando(true)}>Novo marco</Botao></div>
             {janelaMarco}
           </>
