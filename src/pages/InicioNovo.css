@@ -228,3 +228,11 @@ html:not([data-theme="baby-natal"]) body.inicio-de-noite::before { background: l
 .inicio .cartao .botao-registar::before { background: linear-gradient(160deg, color-mix(in srgb, var(--forte) 30%, #fff), color-mix(in srgb, var(--forte) 50%, #fff)); box-shadow: inset 0 1.5px 2px color-mix(in srgb, var(--forte) 35%, transparent), 0 1px 0 rgba(255,255,255,.7); }
 .inicio .cartao .botao-registar::after { color: var(--forte); text-shadow: 0 1px 0 rgba(255,255,255,.5); }
 .inicio.noite .cartao .botao-registar { --t1: color-mix(in srgb, var(--forte) 75%, #fff); --t2: var(--forte); --t3: color-mix(in srgb, var(--forte) 50%, #000); color: #2a1a05; text-shadow: none; }
+
+/* Última mamada: texto mais compacto para não bater no botão Registar */
+.inicio .leite .info { gap: 6px; }
+.inicio .leite .desde { margin-top: 4px; }
+.inicio .leite .ml { margin-top: 0; font-size: 40px; }
+
+/* Botão do sono: mais pequeno, alinhado com os Registar dos outros cartões */
+.inicio .botao-sono { left: 20px; right: auto; bottom: 22px; width: 150px; min-height: 0; height: 44px; font-size: 16px; gap: 7px; }
