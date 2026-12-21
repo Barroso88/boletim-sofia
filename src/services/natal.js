@@ -1,3 +1,4 @@
+import { getADormir } from './sono.js';
 // Modo Natal: tema de fundo + cabeçalho natalício, ligado/desligado nas Definições.
 // Desligado (por defeito), a app fica exatamente como estava.
 const CHAVE = 'sofia_natal';
@@ -57,6 +58,8 @@ export const aplicarTema = () => {
   let tema = 'rosegold';
   try {
     tema = isNatalAtivo() ? NATAL_TEMA : localStorage.getItem('sofia_theme') || 'rosegold';
+    // Enquanto a Sofia dorme, a app fica escura (o tema escolhido volta quando ela acorda)
+    if (getADormir()) tema = 'midnight';
   } catch {
     // sem acesso ao armazenamento local: mantém o tema por defeito
   }
