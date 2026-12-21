@@ -187,3 +187,44 @@ html:not([data-theme="baby-natal"]) body.inicio-de-noite::before { background: l
 
 /* Registar: mesma posição e tamanho nos 3 cartões (canto inferior esquerdo) */
 .inicio .cartao .botao-registar { position: absolute; left: 20px; bottom: 22px; z-index: 2; margin: 0; width: 124px; height: 44px; padding: 0 14px 0 8px; box-sizing: border-box; justify-content: flex-start; gap: 8px; white-space: nowrap; }
+
+/* Registar: versão premium */
+.inicio .cartao .botao-registar { --t1: #ffb85c; --t2: #ea8a2c; --t3: #b9631a; --glow: 234, 138, 44; width: 132px; height: 46px; padding: 0 16px 0 6px; gap: 9px; overflow: hidden; border: 0; border-radius: 99px; font: 700 16px/1 "Baloo 2", sans-serif; letter-spacing: .02em; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.25);
+  background: linear-gradient(180deg, rgba(255,255,255,.38) 0, rgba(255,255,255,0) 52%), linear-gradient(135deg, var(--t1), var(--t2) 60%, var(--t3));
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.7), inset 0 -2px 3px rgba(0,0,0,.18), 0 0 0 1.5px rgba(255,255,255,.65), 0 5px 0 var(--t3), 0 14px 20px -8px rgba(var(--glow), .85); transition: translate .15s, box-shadow .15s, filter .2s; }
+.inicio .cartao .botao-registar::before { content: ""; flex: none; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 25%, #fff 0, #fff7ee 55%, #f3dcc2 100%), none; box-shadow: inset 0 -2px 3px rgba(0,0,0,.12), 0 2px 5px rgba(0,0,0,.25); }
+.inicio .cartao .botao-registar::after { content: "+"; position: absolute; left: 6px; top: 6px; width: 34px; height: 34px; display: grid; place-items: center; font: 800 25px/1 "Baloo 2", sans-serif; color: var(--t3); text-shadow: none; padding-bottom: 2px; box-sizing: border-box; animation: none; background: none; transform: none; inset: auto; }
+.inicio .cartao .botao-registar:hover { filter: brightness(1.06); }
+.inicio .cartao .botao-registar:active { translate: 0 4px; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.7), inset 0 -2px 3px rgba(0,0,0,.18), 0 0 0 1.5px rgba(255,255,255,.65), 0 1px 0 var(--t3), 0 6px 10px -6px rgba(var(--glow), .85); }
+.inicio .cartao .botao-registar:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.inicio .leite .botao-registar { --t1: #ffbf63; --t2: #ee8c2b; --t3: #b2601a; --glow: 238, 140, 43; }
+.inicio .muda .botao-registar { --t1: #7cc8fb; --t2: #3a8fd8; --t3: #1f5f9a; --glow: 58, 143, 216; }
+.inicio .banho .botao-registar { --t1: #62dccd; --t2: #25aa9b; --t3: #146f64; --glow: 37, 170, 155; }
+.inicio.noite .cartao .botao-registar { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), inset 0 -2px 3px rgba(0,0,0,.25), 0 0 0 1.5px rgba(255,255,255,.35), 0 5px 0 var(--t3), 0 14px 20px -8px rgba(var(--glow), .6); }
+
+/* Registar: tudo na cor do botão, sem branco à volta */
+.inicio .cartao .botao-registar { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.18), 0 5px 0 var(--t3), 0 14px 20px -8px rgba(var(--glow), .85); }
+.inicio .cartao .botao-registar:active { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.18), 0 1px 0 var(--t3), 0 6px 10px -6px rgba(var(--glow), .85); }
+.inicio .cartao .botao-registar::before { background: linear-gradient(160deg, color-mix(in srgb, var(--t3) 70%, transparent), color-mix(in srgb, var(--t3) 35%, transparent)); box-shadow: inset 0 1.5px 3px rgba(0,0,0,.28), 0 1px 0 rgba(255,255,255,.3); }
+.inicio .cartao .botao-registar::after { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.inicio.noite .cartao .botao-registar { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.3), inset 0 -2px 3px rgba(0,0,0,.25), 0 5px 0 var(--t3), 0 14px 20px -8px rgba(var(--glow), .6); }
+
+/* Registar: a cor vem do próprio cartão (leite âmbar, fralda verde, banho azul) */
+.inicio .cartao .botao-registar, .inicio .leite .botao-registar, .inicio .muda .botao-registar, .inicio .banho .botao-registar {
+  --t2: var(--forte);
+  --t1: color-mix(in srgb, var(--forte) 62%, #fff);
+  --t3: color-mix(in srgb, var(--forte) 58%, #000);
+  --glow: 0, 0, 0; }
+.inicio .cartao .botao-registar { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.18), 0 5px 0 var(--t3), 0 14px 20px -10px var(--sombra); }
+.inicio .cartao .botao-registar:active { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.18), 0 1px 0 var(--t3), 0 6px 10px -8px var(--sombra); }
+.inicio.noite .cartao .botao-registar { --t2: color-mix(in srgb, var(--forte) 70%, #000); --t1: var(--forte); --t3: color-mix(in srgb, var(--forte) 40%, #000); color: #2a1a05; text-shadow: none; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4), 0 5px 0 var(--t3), 0 14px 20px -10px #000; }
+.inicio.noite .cartao .botao-registar::after { color: #2a1a05; text-shadow: none; }
+
+/* Registar: tons suaves, da cor do cartão */
+.inicio .cartao .botao-registar { --t1: color-mix(in srgb, var(--forte) 22%, #fff); --t2: color-mix(in srgb, var(--forte) 38%, #fff); --t3: color-mix(in srgb, var(--forte) 55%, #fff); color: var(--forte); text-shadow: 0 1px 0 rgba(255,255,255,.6);
+  background: linear-gradient(180deg, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 55%), linear-gradient(135deg, var(--t1), var(--t2));
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.8), inset 0 -2px 3px color-mix(in srgb, var(--forte) 18%, transparent), 0 5px 0 var(--t3), 0 12px 18px -10px var(--sombra); }
+.inicio .cartao .botao-registar:active { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.8), 0 1px 0 var(--t3), 0 5px 8px -8px var(--sombra); }
+.inicio .cartao .botao-registar::before { background: linear-gradient(160deg, color-mix(in srgb, var(--forte) 30%, #fff), color-mix(in srgb, var(--forte) 50%, #fff)); box-shadow: inset 0 1.5px 2px color-mix(in srgb, var(--forte) 35%, transparent), 0 1px 0 rgba(255,255,255,.7); }
+.inicio .cartao .botao-registar::after { color: var(--forte); text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+.inicio.noite .cartao .botao-registar { --t1: color-mix(in srgb, var(--forte) 75%, #fff); --t2: var(--forte); --t3: color-mix(in srgb, var(--forte) 50%, #000); color: #2a1a05; text-shadow: none; }
