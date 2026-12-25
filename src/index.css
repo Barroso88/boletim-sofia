@@ -786,3 +786,6 @@ button, input, select, textarea {
 .quem-escolha button { min-height: 44px; padding: 0.4rem 0; border-radius: 16px !important; border: 2px solid color-mix(in srgb, var(--quem-cor) 55%, transparent) !important; background: color-mix(in srgb, var(--quem-cor) 14%, #fff) !important; color: var(--quem-cor) !important; box-shadow: none !important; font: inherit; font-weight: 800 !important; cursor: pointer; }
 .quem-escolha button[aria-checked="true"] { background: var(--quem-cor) !important; border-color: var(--quem-cor) !important; color: #fff !important; }
 .quem-escolha button[aria-checked="true"]::before { content: "✓ "; }
+
+/* Folga até aos botões de confirmar e cancelar, em todos os formulários. */
+.quem-escolha { margin-bottom: 1.25rem; }
