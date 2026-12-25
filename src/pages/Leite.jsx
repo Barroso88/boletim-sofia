@@ -66,7 +66,9 @@ const Leite = () => {
   const [novaHoraFimSono, setNovaHoraFimSono] = useState('');
   const [novaDataSono, setNovaDataSono] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [mostrarRelatorioSonos, setMostrarRelatorioSonos] = useState(false);
-  const [quemEditado, setQuemEditado] = useState(null); // autor escolhido ao editar um registo
+  // Quem foi, escolhido em cada formulário (null: o nome deste telemóvel, ou o autor do registo).
+  const [quemForm, setQuemForm] = useState({});
+  const escolherQuem = (form, pessoa) => setQuemForm(prev => ({ ...prev, [form]: pessoa }));
   // o formulário já foi aberto pelo botão Registar do Início; não reabrir mais tarde
   useEffect(() => { sessionStorage.removeItem('registo_abrir'); }, []);
   useEffect(() => {
@@ -328,7 +330,7 @@ const Leite = () => {
   };
   const abrirEdicaoLeite = (reg) => {
     setEditandoIdLeite(reg.id);
-    setQuemEditado(reg.quem || null);
+    escolherQuem('leite', reg.quem || null);
     setNovaHoraLeite(reg.hora);
     setNovaQuantidade(reg.quantidade_ml);
     setAdicionandoLeite(true);
@@ -339,7 +341,7 @@ const Leite = () => {
     if (!novaHoraLeite || !novaQuantidade) return;
     const registo = comAutor({
       id: editandoIdLeite || Date.now(),
-      quem: editandoIdLeite ? quemEditado : null,
+      quem: quemForm.leite,
       data: dataSelecionada,
       hora: novaHoraLeite,
       quantidade_ml: Number(novaQuantidade),
@@ -409,7 +411,7 @@ const Leite = () => {
 
   const abrirEdicaoSono = (reg) => {
     setEditandoIdSono(reg.id);
-    setQuemEditado(reg.quem || null);
+    escolherQuem('sono', reg.quem || null);
     setNovaDataSono(reg.data);
     setNovaHoraInicioSono(reg.hora_inicio);
     setNovaHoraFimSono(reg.hora_fim);
@@ -424,7 +426,7 @@ const Leite = () => {
     
     const registo = comAutor({
       id: editandoIdSono || Date.now(),
-      quem: editandoIdSono ? quemEditado : null,
+      quem: quemForm.sono,
       data: novaDataSono,
       hora_inicio: novaHoraInicioSono,
       hora_fim: novaHoraFimSono || "",
@@ -506,7 +508,7 @@ const Leite = () => {
 
   const abrirEdicaoFralda = (reg) => {
     setEditandoIdFralda(reg.id);
-    setQuemEditado(reg.quem || null);
+    escolherQuem('fralda', reg.quem || null);
     setNovaHoraFralda(reg.hora);
     setTipoFraldaSelecionado(reg.tipo);
     setAdicionandoFralda(true);
@@ -517,7 +519,7 @@ const Leite = () => {
     if (!novaHoraFralda || !tipoFraldaSelecionado) return;
     const registo = comAutor({
       id: editandoIdFralda || Date.now(),
-      quem: editandoIdFralda ? quemEditado : null,
+      quem: quemForm.fralda,
       data: dataSelecionada,
       hora: novaHoraFralda,
       tipo: tipoFraldaSelecionado,
@@ -621,7 +623,7 @@ const Leite = () => {
               </div>
 
               {/* Action Buttons */}
-              {editandoIdLeite && <EscolherQuem valor={quemEditado} onMudar={setQuemEditado} />}
+              <EscolherQuem valor={quemForm.leite} novoRegisto={!editandoIdLeite} onMudar={(p) => escolherQuem('leite', p)} />
               <div style={{ display: 'flex', gap: '0.75rem' }}>
                 <button
                   type="button"
@@ -691,7 +693,7 @@ const Leite = () => {
               </div>
 
               {/* Action Buttons */}
-              {editandoIdFralda && <EscolherQuem valor={quemEditado} onMudar={setQuemEditado} />}
+              <EscolherQuem valor={quemForm.fralda} novoRegisto={!editandoIdFralda} onMudar={(p) => escolherQuem('fralda', p)} />
               <div style={{ display: 'flex', gap: '0.75rem' }}>
                 <button
                   type="button"
@@ -781,7 +783,7 @@ const Leite = () => {
                 </div>
               )}
 
-              {editandoIdSono && <EscolherQuem valor={quemEditado} onMudar={setQuemEditado} />}
+              <EscolherQuem valor={quemForm.sono} novoRegisto={!editandoIdSono} onMudar={(p) => escolherQuem('sono', p)} />
               <div className="form-actions">
                 <button type="button" className="btn-outline" onClick={() => {
                   setAdicionandoSono(false);
@@ -1159,9 +1161,9 @@ const Leite = () => {
     const horas = (reg) => reg.hora.split(':');
     const quemFez = (nome) => (nome ? <Quem nome={nome} /> : null);
     const formulario = (aberto, forma) => aberto && <div ref={trazerParaVista}>{forma}</div>;
-    const abrirNovaMamada = () => { setEditandoIdLeite(null); setAdicionandoLeite(true); setNovaHoraLeite(format(new Date(), 'HH:mm')); };
-    const abrirNovaFralda = () => { setEditandoIdFralda(null); setAdicionandoFralda(true); setNovaHoraFralda(format(new Date(), 'HH:mm')); };
-    const abrirNovoSono = () => { setEditandoIdSono(null); setAdicionandoSono(true); setNovaDataSono(dataSelecionada); setNovaHoraInicioSono(format(new Date(), 'HH:mm')); setNovaHoraFimSono(''); };
+    const abrirNovaMamada = () => { setEditandoIdLeite(null); escolherQuem('leite', null); setAdicionandoLeite(true); setNovaHoraLeite(format(new Date(), 'HH:mm')); };
+    const abrirNovaFralda = () => { setEditandoIdFralda(null); escolherQuem('fralda', null); setAdicionandoFralda(true); setNovaHoraFralda(format(new Date(), 'HH:mm')); };
+    const abrirNovoSono = () => { setEditandoIdSono(null); escolherQuem('sono', null); setAdicionandoSono(true); setNovaDataSono(dataSelecionada); setNovaHoraInicioSono(format(new Date(), 'HH:mm')); setNovaHoraFimSono(''); };
     const aDormir = registosSonos.find((r) => !r.hora_fim);
     const sonoAcabado = registosSonosDoDia.find((r) => r.hora_fim);
     const relatorios = (abrir, nome) => (
@@ -1405,6 +1407,7 @@ const Leite = () => {
               className="btn-quick-add"
               onClick={() => {
                 setAdicionandoLeite(true);
+                escolherQuem('leite', null);
                 setNovaHoraLeite(format(new Date(), 'HH:mm'));
               }}
             >
@@ -1555,6 +1558,7 @@ const Leite = () => {
               style={{ background: 'linear-gradient(135deg, #0284c7, #6366f1)', boxShadow: '0 8px 25px rgba(2, 132, 199, 0.35)' }}
               onClick={() => {
                 setAdicionandoFralda(true);
+                escolherQuem('fralda', null);
                 setNovaHoraFralda(format(new Date(), 'HH:mm'));
               }}
             >
@@ -1696,6 +1700,7 @@ const Leite = () => {
               style={{ background: 'linear-gradient(135deg, #8b5cf6 0%, #c084fc 100%)', boxShadow: '0 4px 15px rgba(139, 92, 246, 0.3)' }}
               onClick={() => {
                 setAdicionandoSono(true);
+                escolherQuem('sono', null);
                 setNovaDataSono(dataSelecionada);
                 setNovaHoraInicioSono(format(new Date(), 'HH:mm'));
                 setNovaHoraFimSono('');
