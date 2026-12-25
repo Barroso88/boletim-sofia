@@ -973,3 +973,9 @@
   border-color: #c8102e;
   box-shadow: 0 0 10px rgba(200, 16, 46, 0.4), inset 0 0 12px rgba(255, 255, 255, 0.7);
 }
+
+/* Um botão por quantidade, quatro por fila. !important: o desenho novo apagava-lhes o contorno. */
+.presets-grid { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 8px !important; width: 100%; }
+.presets-grid .preset-chip { width: 100% !important; min-height: 52px !important; margin: 0 !important; padding: 0 !important; border-radius: 16px !important; border: 2px solid #efc3d3 !important; background: #fff !important; color: #8a2a52 !important; font-size: 15px !important; font-weight: 800 !important; box-shadow: 0 3px 0 #efc3d3 !important; }
+.presets-grid .preset-chip.selected { background: #b4436f !important; border-color: #b4436f !important; color: #fff !important; box-shadow: 0 3px 0 #83284e !important; }
+[data-theme="midnight"] .presets-grid .preset-chip:not(.selected) { background: #2f2862 !important; border-color: #5a4d9a !important; color: #ffd6e3 !important; box-shadow: 0 3px 0 #17123a !important; }
