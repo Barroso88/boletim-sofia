@@ -20,9 +20,11 @@ export const setQuem = (valor) => {
   }
 };
 
-// Registo novo: leva o nome deste telemóvel. Edição: mantém o autor original (ou nenhum).
+// Registo novo: leva o nome deste telemóvel. Edição: mantém o autor original (ou nenhum),
+// a não ser que o registo já traga o nome escolhido no formulário.
 export const comAutor = (registo, existentes = []) => {
+  const { quem: escolhido, ...resto } = registo;
   const anterior = existentes.find((r) => String(r.id) === String(registo.id));
-  const quem = anterior ? anterior.quem : getQuem();
-  return quem ? { ...registo, quem } : registo;
+  const quem = escolhido || (anterior ? anterior.quem : getQuem());
+  return quem ? { ...resto, quem } : resto;
 };

@@ -5,6 +5,7 @@ import { Plus, Clock, Pencil, Trash2 } from 'lucide-react';
 import { api } from '../services/api';
 import { tempoDesdeBanho } from '../services/banhos';
 import { comAutor } from '../services/quem';
+import EscolherQuem from './EscolherQuem';
 import Quem from './Quem';
 import banhoIcon from '../assets/icons/baby-bath.svg';
 import bebeBanhoImg from '../assets/inicio/bebe-banho.png';
@@ -20,6 +21,7 @@ const BanhosTab = ({ data }) => {
   const [editandoId, setEditandoId] = useState(null);
   const [hora, setHora] = useState(() => format(new Date(), 'HH:mm'));
   const [aConfirmar, setAConfirmar] = useState(null);
+  const [quemEditado, setQuemEditado] = useState(null);
 
   useEffect(() => {
     api.getBanhos().then((lista) => setRegistos(lista || []));
@@ -32,6 +34,7 @@ const BanhosTab = ({ data }) => {
 
   const abrirFormulario = (registo) => {
     setEditandoId(registo ? registo.id : null);
+    setQuemEditado(registo?.quem || null);
     setHora(registo ? registo.hora : format(new Date(), 'HH:mm'));
     setAAdicionar(true);
   };
@@ -44,7 +47,7 @@ const BanhosTab = ({ data }) => {
   const guardar = (e) => {
     e.preventDefault();
     if (!hora) return;
-    const registo = comAutor({ id: editandoId || Date.now(), data, hora }, registos);
+    const registo = comAutor({ id: editandoId || Date.now(), data, hora, quem: editandoId ? quemEditado : null }, registos);
     setRegistos((lista) => [registo, ...lista.filter((r) => r.id !== registo.id)]);
     api.saveBanho(registo);
     fechar();
@@ -72,6 +75,7 @@ const BanhosTab = ({ data }) => {
               <input type="time" value={hora} onChange={(e) => setHora(e.target.value)} required />
             </label>
           </div>
+          {editandoId && <EscolherQuem valor={quemEditado} onMudar={setQuemEditado} />}
           <div style={{ display: 'flex', gap: '0.75rem' }}>
             <button type="button" className="btn btn-outline" style={{ flex: 1, borderRadius: '16px', padding: '0.85rem' }} onClick={fechar}>
               Cancelar
