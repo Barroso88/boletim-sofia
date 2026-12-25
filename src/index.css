@@ -780,3 +780,7 @@ button, input, select, textarea {
   vertical-align: middle;
   text-shadow: none !important;
 }
+
+.quem-escolha { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+.quem-escolha button { min-height: 44px; padding: 0.4rem 0; border-radius: 16px; border: 2px solid color-mix(in srgb, var(--quem-cor) 30%, transparent); background: #fff; color: var(--quem-cor); font: inherit; font-weight: 800; cursor: pointer; }
+.quem-escolha button[aria-checked="true"] { background: var(--quem-cor); border-color: var(--quem-cor); color: #fff; }

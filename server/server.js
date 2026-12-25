@@ -898,7 +898,7 @@ const handleSaveLeite = async (req, res) => {
 
   try {
     await pool.query(
-      'INSERT INTO leite (id, data, hora, quantidade_ml, quem) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO UPDATE SET data = $2, hora = $3, quantidade_ml = $4, quem = COALESCE(leite.quem, $5)',
+      'INSERT INTO leite (id, data, hora, quantidade_ml, quem) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO UPDATE SET data = $2, hora = $3, quantidade_ml = $4, quem = COALESCE($5, leite.quem)',
       [recordId, recordData, recordHora, qty, lerQuem(req)]
     );
     res.json({ success: true, id: recordId, data: recordData, hora: recordHora, quantidade_ml: qty });
@@ -1056,7 +1056,7 @@ const handleSaveBanho = async (req, res) => {
 
   try {
     await pool.query(
-      'INSERT INTO banhos (id, data, hora, quem) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO UPDATE SET data = $2, hora = $3, quem = COALESCE(banhos.quem, $4)',
+      'INSERT INTO banhos (id, data, hora, quem) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO UPDATE SET data = $2, hora = $3, quem = COALESCE($4, banhos.quem)',
       [recordId, recordData, recordHora, lerQuem(req)]
     );
     res.json({ success: true, id: recordId, data: recordData, hora: recordHora });
@@ -1118,7 +1118,7 @@ const handleSaveFralda = async (req, res) => {
 
   try {
     await pool.query(
-      'INSERT INTO fraldas (id, data, hora, tipo, quem) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO UPDATE SET data = $2, hora = $3, tipo = $4, quem = COALESCE(fraldas.quem, $5)',
+      'INSERT INTO fraldas (id, data, hora, tipo, quem) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO UPDATE SET data = $2, hora = $3, tipo = $4, quem = COALESCE($5, fraldas.quem)',
       [recordId, recordData, recordHora, tipo, lerQuem(req)]
     );
     res.json({ success: true, id: recordId, data: recordData, hora: recordHora, tipo });
@@ -1340,7 +1340,7 @@ app.post('/api/sonos', async (req, res) => {
 
   try {
     await pool.query(
-      'INSERT INTO sonos (id, data, hora_inicio, hora_fim, duracao_minutos, quem) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO UPDATE SET data = $2, hora_inicio = $3, hora_fim = $4, duracao_minutos = $5, quem = COALESCE(sonos.quem, $6)',
+      'INSERT INTO sonos (id, data, hora_inicio, hora_fim, duracao_minutos, quem) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO UPDATE SET data = $2, hora_inicio = $3, hora_fim = $4, duracao_minutos = $5, quem = COALESCE($6, sonos.quem)',
       [id || Date.now(), data, hora_inicio, hora_fim, duracao_minutos, lerQuem(req)]
     );
     res.json({ success: true });

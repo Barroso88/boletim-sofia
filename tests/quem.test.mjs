@@ -47,3 +47,16 @@ test('os avós também podem ser escolhidos', () => {
     assert.equal(getQuem(), pessoa);
   }
 });
+
+test('editar pode trocar o autor quando se escolhe outro', () => {
+  setQuem('Pai');
+  assert.deepEqual(comAutor({ id: 1, quem: 'Avó' }, [{ id: 1, quem: 'Mãe' }]), { id: 1, quem: 'Avó' });
+});
+
+test('registo sem autor passa a ter o que se escolher na edição', () => {
+  assert.deepEqual(comAutor({ id: 1, quem: 'Avô' }, [{ id: 1 }]), { id: 1, quem: 'Avô' });
+});
+
+test('sem escolha na edição mantém-se o autor original', () => {
+  assert.deepEqual(comAutor({ id: 1, quem: null }, [{ id: 1, quem: 'Mãe' }]), { id: 1, quem: 'Mãe' });
+});

@@ -5,6 +5,7 @@ import { ptBR } from 'date-fns/locale';
 import { Star, Plus, Milk, Trash2, Calendar as CalendarIcon, Clock, Minus, Sparkles, ChevronLeft, ChevronRight, Droplets, Layers, Pencil, AlertTriangle, X, BarChart2, TrendingUp, Award, Package, Moon } from 'lucide-react';
 import { api } from '../services/api';
 import { comAutor } from '../services/quem';
+import EscolherQuem from '../components/EscolherQuem';
 import Quem from '../components/Quem';
 import { Biberao } from '../components/inicio/Desenhos';
 import fraldaDesenhoImg from '../assets/inicio/fralda-coco.png';
@@ -65,6 +66,7 @@ const Leite = () => {
   const [novaHoraFimSono, setNovaHoraFimSono] = useState('');
   const [novaDataSono, setNovaDataSono] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [mostrarRelatorioSonos, setMostrarRelatorioSonos] = useState(false);
+  const [quemEditado, setQuemEditado] = useState(null); // autor escolhido ao editar um registo
   // o formulário já foi aberto pelo botão Registar do Início; não reabrir mais tarde
   useEffect(() => { sessionStorage.removeItem('registo_abrir'); }, []);
   useEffect(() => {
@@ -326,6 +328,7 @@ const Leite = () => {
   };
   const abrirEdicaoLeite = (reg) => {
     setEditandoIdLeite(reg.id);
+    setQuemEditado(reg.quem || null);
     setNovaHoraLeite(reg.hora);
     setNovaQuantidade(reg.quantidade_ml);
     setAdicionandoLeite(true);
@@ -336,6 +339,7 @@ const Leite = () => {
     if (!novaHoraLeite || !novaQuantidade) return;
     const registo = comAutor({
       id: editandoIdLeite || Date.now(),
+      quem: editandoIdLeite ? quemEditado : null,
       data: dataSelecionada,
       hora: novaHoraLeite,
       quantidade_ml: Number(novaQuantidade),
@@ -405,6 +409,7 @@ const Leite = () => {
 
   const abrirEdicaoSono = (reg) => {
     setEditandoIdSono(reg.id);
+    setQuemEditado(reg.quem || null);
     setNovaDataSono(reg.data);
     setNovaHoraInicioSono(reg.hora_inicio);
     setNovaHoraFimSono(reg.hora_fim);
@@ -419,6 +424,7 @@ const Leite = () => {
     
     const registo = comAutor({
       id: editandoIdSono || Date.now(),
+      quem: editandoIdSono ? quemEditado : null,
       data: novaDataSono,
       hora_inicio: novaHoraInicioSono,
       hora_fim: novaHoraFimSono || "",
@@ -500,6 +506,7 @@ const Leite = () => {
 
   const abrirEdicaoFralda = (reg) => {
     setEditandoIdFralda(reg.id);
+    setQuemEditado(reg.quem || null);
     setNovaHoraFralda(reg.hora);
     setTipoFraldaSelecionado(reg.tipo);
     setAdicionandoFralda(true);
@@ -510,6 +517,7 @@ const Leite = () => {
     if (!novaHoraFralda || !tipoFraldaSelecionado) return;
     const registo = comAutor({
       id: editandoIdFralda || Date.now(),
+      quem: editandoIdFralda ? quemEditado : null,
       data: dataSelecionada,
       hora: novaHoraFralda,
       tipo: tipoFraldaSelecionado,
@@ -613,6 +621,7 @@ const Leite = () => {
               </div>
 
               {/* Action Buttons */}
+              {editandoIdLeite && <EscolherQuem valor={quemEditado} onMudar={setQuemEditado} />}
               <div style={{ display: 'flex', gap: '0.75rem' }}>
                 <button
                   type="button"
@@ -682,6 +691,7 @@ const Leite = () => {
               </div>
 
               {/* Action Buttons */}
+              {editandoIdFralda && <EscolherQuem valor={quemEditado} onMudar={setQuemEditado} />}
               <div style={{ display: 'flex', gap: '0.75rem' }}>
                 <button
                   type="button"
@@ -771,6 +781,7 @@ const Leite = () => {
                 </div>
               )}
 
+              {editandoIdSono && <EscolherQuem valor={quemEditado} onMudar={setQuemEditado} />}
               <div className="form-actions">
                 <button type="button" className="btn-outline" onClick={() => {
                   setAdicionandoSono(false);
