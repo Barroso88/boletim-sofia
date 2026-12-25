@@ -47,7 +47,7 @@ const BanhosTab = ({ data }) => {
   const guardar = (e) => {
     e.preventDefault();
     if (!hora) return;
-    const registo = comAutor({ id: editandoId || Date.now(), data, hora, quem: editandoId ? quemEditado : null }, registos);
+    const registo = comAutor({ id: editandoId || Date.now(), data, hora, quem: quemEditado }, registos);
     setRegistos((lista) => [registo, ...lista.filter((r) => r.id !== registo.id)]);
     api.saveBanho(registo);
     fechar();
@@ -75,7 +75,7 @@ const BanhosTab = ({ data }) => {
               <input type="time" value={hora} onChange={(e) => setHora(e.target.value)} required />
             </label>
           </div>
-          {editandoId && <EscolherQuem valor={quemEditado} onMudar={setQuemEditado} />}
+          <EscolherQuem valor={quemEditado} novoRegisto={!editandoId} onMudar={setQuemEditado} />
           <div style={{ display: 'flex', gap: '0.75rem' }}>
             <button type="button" className="btn btn-outline" style={{ flex: 1, borderRadius: '16px', padding: '0.85rem' }} onClick={fechar}>
               Cancelar
