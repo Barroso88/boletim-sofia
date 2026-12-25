@@ -763,8 +763,8 @@ button, input, select, textarea {
 /* Quem fez o registo. Cada pessoa tem a sua cor, igual em todos os temas (daí o !important). */
 [data-quem='Pai'] { --quem-cor: #2563eb; }
 [data-quem='Mãe'] { --quem-cor: #db2777; }
-[data-quem='Avô'] { --quem-cor: #172554; }
-[data-quem='Avó'] { --quem-cor: #831843; }
+[data-quem='Avô'] { --quem-cor: #15803d; }
+[data-quem='Avó'] { --quem-cor: #7c3aed; }
 
 .quem-chip {
   display: inline-block;
@@ -782,5 +782,7 @@ button, input, select, textarea {
 }
 
 .quem-escolha { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
-.quem-escolha button { min-height: 44px; padding: 0.4rem 0; border-radius: 16px; border: 2px solid color-mix(in srgb, var(--quem-cor) 30%, transparent); background: #fff; color: var(--quem-cor); font: inherit; font-weight: 800; cursor: pointer; }
-.quem-escolha button[aria-checked="true"] { background: var(--quem-cor); border-color: var(--quem-cor); color: #fff; }
+/* !important: os estilos dos formulários apagavam a cor dos botões não escolhidos. */
+.quem-escolha button { min-height: 44px; padding: 0.4rem 0; border-radius: 16px !important; border: 2px solid color-mix(in srgb, var(--quem-cor) 55%, transparent) !important; background: color-mix(in srgb, var(--quem-cor) 14%, #fff) !important; color: var(--quem-cor) !important; box-shadow: none !important; font: inherit; font-weight: 800 !important; cursor: pointer; }
+.quem-escolha button[aria-checked="true"] { background: var(--quem-cor) !important; border-color: var(--quem-cor) !important; color: #fff !important; }
+.quem-escolha button[aria-checked="true"]::before { content: "✓ "; }
